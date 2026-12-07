@@ -112,7 +112,7 @@ export default function PassportSection({ userId }: { userId: string }) {
           <p className="font-semibold text-ink">Hành trình của bạn còn trống</p>
           <p className="mt-1 text-ink-muted">Đặt món đầu tiên, nhận hàng, và con dấu đầu tiên sẽ xuất hiện ở đây.</p>
           <Link href="/hop-qua" className={`${btnBase} ${btnPrimary} mt-4`}>
-            Bắt đầu với Hộp quà Ba Miền
+            Bắt đầu với Hộp quà ba miền
           </Link>
         </div>
       )}

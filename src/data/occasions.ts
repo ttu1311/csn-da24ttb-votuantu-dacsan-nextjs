@@ -1,4 +1,4 @@
-// Các "dịp tặng" để khách chọn quà theo mục đích (câu hỏi "dịp nào" của Hộp quà Ba Miền, và thẻ "Hợp làm" ở trang chi tiết sản phẩm).
+// Các "dịp tặng" để khách chọn quà theo mục đích (câu hỏi "dịp nào" của Hộp quà ba miền, và thẻ "Hợp làm" ở trang chi tiết sản phẩm).
 // Mỗi sản phẩm có thể thuộc nhiều dịp (Product.occasions). Đây là gợi ý của cửa hàng, Admin sửa được trong form sản phẩm.
 export type Occasion = { id: string; label: string; description: string };
 

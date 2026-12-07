@@ -1,4 +1,4 @@
-// "Hộp quà Ba Miền": hỏi dịp và ngân sách, rồi ghép sẵn MỖI MIỀN MỘT MÓN hợp nhất, chỉ trong các món khớp đủ lựa chọn.
+// "Hộp quà ba miền": hỏi dịp và ngân sách, rồi ghép sẵn MỖI MIỀN MỘT MÓN hợp nhất, chỉ trong các món khớp đủ lựa chọn.
 // Hàm thuần (không React, không localStorage) để dễ kiểm tra. Dữ liệu lấy từ sản phẩm thật:
 // dịp tặng (Product.occasions), giá (Product.price), miền (Product.region), còn hàng (Product.stock).
 import { occasions } from "@/data/occasions";

@@ -15,7 +15,7 @@ const linkColumns: { title: string; links: FooterItem[] }[] = [
       { label: "Trang chủ", href: "/" },
       { label: "Sản phẩm", href: "/san-pham" },
       { label: "Hành trình ba miền", href: "/#san-pham" },
-      { label: "Hộp quà Ba Miền", href: "/hop-qua" },
+      { label: "Hộp quà ba miền", href: "/hop-qua" },
     ],
   },
   {

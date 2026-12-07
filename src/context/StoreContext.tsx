@@ -92,7 +92,7 @@ type StoreValue = {
   // Giỏ hàng
   // true = giỏ có thêm hàng (false: hết hàng, giỏ đã có đủ số còn lại, hoặc trình duyệt từ chối lưu)
   addToCart: (productId: string, quantity: number) => boolean;
-  // Thêm nhiều sản phẩm (mỗi món 1) một lần, với MỘT thông báo (dùng cho "Hộp quà Ba Miền")
+  // Thêm nhiều sản phẩm (mỗi món 1) một lần, với MỘT thông báo (dùng cho "Hộp quà ba miền")
   // true = đã thêm ít nhất một món (false: không món nào còn đủ hàng, hoặc trình duyệt từ chối lưu)
   addManyToCart: (productIds: string[], message: string) => boolean;
   // Các thao tác ở trang giỏ hàng: false = không lưu được (đã báo ở góc màn hình)

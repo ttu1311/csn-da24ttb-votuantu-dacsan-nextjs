@@ -8,7 +8,7 @@ import { useStore } from "@/context/StoreContext";
 import { showcaseBox } from "@/lib/giftBox";
 import { regionKeys, regions } from "@/lib/regions";
 
-// Hộp quà vẽ nét mảnh, nắp hơi nghiêng, ba ngăn chứa ảnh thật của ba món còn hàng (mỗi miền một món), chọn ngẫu nhiên
+// Hộp quà vẽ nét mảnh, nắp hé mở, ba ngăn chứa ảnh thật của ba món còn hàng (mỗi miền một món), chọn ngẫu nhiên
 // mỗi lần tải trang. Món chỉ được chọn sau khi dữ liệu tải xong (isReady), nên server và trình duyệt vẽ giống nhau.
 export default function GiftBoxShowcase() {
   const { isReady, products } = useStore();

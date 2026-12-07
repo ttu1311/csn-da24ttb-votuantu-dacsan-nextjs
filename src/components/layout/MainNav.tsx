@@ -12,13 +12,13 @@ import { useStore } from "@/context/StoreContext";
 const navItems: { label: string; href: string }[] = [
   { label: "Trang chủ", href: "/" },
   { label: "Sản phẩm", href: "/san-pham" },
-  { label: "Hộp quà", href: "/hop-qua" },
+  { label: "Hộp quà ba miền", href: "/hop-qua" },
 ];
 
 // Mục đang mở chỉ khác bằng chữ màu primary và đậm hơn (không có gạch chân). Vòng focus vẽ VÀO TRONG (offset âm): liên kết cao
 // bằng cả thanh menu, mà thanh cuộn ngang trên điện thoại cắt mọi thứ lòi ra ngoài, nên vòng ở ngoài sẽ bị cắt mất.
 const linkBase =
-  "flex h-full items-center gap-1.5 whitespace-nowrap text-base transition-colors duration-200 focus-visible:[outline-offset:-3px]";
+  "flex h-full items-center gap-1.5 whitespace-nowrap text-base max-[359px]:text-sm transition-colors duration-200 focus-visible:[outline-offset:-3px]";
 const linkIdle = "font-medium text-ink-muted hover:text-ink";
 const linkActive = "font-semibold text-primary";
 
@@ -47,7 +47,7 @@ export default function MainNav() {
   return (
     <nav aria-label="Điều hướng chính" className="border-t border-line">
       <div className="mx-auto w-full max-w-container px-4 md:px-6 lg:px-8">
-        <ul className="flex h-[52px] items-stretch gap-6 overflow-x-auto lg:gap-8 lg:overflow-visible">
+        <ul className="flex h-[52px] items-stretch gap-6 overflow-x-auto max-[374px]:gap-5 max-[359px]:gap-4 lg:gap-8 lg:overflow-visible">
           {showAdminLink && (
             // Đứng đầu danh sách, để điện thoại thấy nó mà không phải cuộn menu ngang.
             // Từ cỡ lg trở lên nó chuyển sang tận bên phải, tách khỏi các liên kết cửa hàng.

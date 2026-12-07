@@ -50,7 +50,7 @@ export default function GiftPicker({
               aria-controls={`gift-${region}`}
               tabIndex={selected ? 0 : -1}
               onClick={() => onSelect(region)}
-              className={`flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 transition-colors duration-200 ${
+              className={`flex min-h-14 min-w-0 md:min-h-16 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-1.5 transition-colors md:py-2 duration-200 ${
                 selected ? theme.buttonOn : theme.buttonOff
               }`}
             >
@@ -67,7 +67,7 @@ export default function GiftPicker({
         })}
       </div>
       {regionKeys.map((region) => (
-        <div key={region} role="tabpanel" id={`gift-${region}`} aria-labelledby={giftTabId(region)} hidden={region !== active} className="mt-4">
+        <div key={region} role="tabpanel" id={`gift-${region}`} aria-labelledby={giftTabId(region)} hidden={region !== active} className="mt-2 md:mt-4">
           {children(region)}
         </div>
       ))}

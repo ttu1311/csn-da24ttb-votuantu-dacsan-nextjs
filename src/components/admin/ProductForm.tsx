@@ -308,7 +308,7 @@ export default function ProductForm({ initialValues = emptyProductForm, submitLa
             ))}
           </div>
           <p className={hintStyle}>
-            Hộp quà Ba Miền chọn món theo dịp. Dịp cũng hiện ở trang chi tiết, và tạo hai gợi ý “Quà biếu”, “Ăn vặt, nhâm nhi” ở trang
+            Hộp quà ba miền chọn món theo dịp. Dịp cũng hiện ở trang chi tiết, và tạo hai gợi ý “Quà biếu”, “Ăn vặt, nhâm nhi” ở trang
             Sản phẩm.
           </p>
         </fieldset>

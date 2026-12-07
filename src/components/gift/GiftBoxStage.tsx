@@ -20,7 +20,7 @@ export default function GiftBoxStage({
   onRemove: (region: Region) => void;
 }) {
   return (
-    <div className="relative mx-auto w-full max-w-[30rem]">
+    <div className="relative mx-auto w-full max-w-[18rem] md:max-w-[30rem] xl:max-w-[38rem]">
       <GiftBoxDrawing labelClass="text-[11px] max-sm:text-[14px]" />
       <ul aria-label="Ba ngăn của hộp quà">
         {picks.map(({ region, product }, index) => {
@@ -38,7 +38,7 @@ export default function GiftBoxStage({
                     title={product.name}
                     className="relative block h-full w-full overflow-hidden rounded"
                   >
-                    <Image src={product.image} fill alt="" sizes="(min-width: 640px) 120px, 80px" className="object-cover" />
+                    <Image src={product.image} fill alt="" sizes="(min-width: 1280px) 150px, (min-width: 768px) 120px, 72px" className="object-cover" />
                   </button>
                   <button
                     type="button"
@@ -59,7 +59,7 @@ export default function GiftBoxStage({
                   }`}
                 >
                   {!missing && <Icon name="plus" size={18} />}
-                  <span className="whitespace-nowrap text-xs font-semibold">{label}</span>
+                  <span className="whitespace-nowrap text-xs font-semibold max-[359px]:text-[11px]">{label}</span>
                   {missing && <span className="text-[11px] leading-tight">Chưa có món</span>}
                 </button>
               )}

@@ -33,7 +33,7 @@ const noChoice: Choice = { bac: null, trung: null, nam: null };
 const noShowAll: Record<Region, boolean> = { bac: false, trung: false, nam: false };
 const EMPTY = "";
 
-// "Hộp quà Ba Miền": hộp bắt đầu TRỐNG, khách chọn từng món (mỗi miền một món). Hệ thống chỉ ghép sẵn khi khách CHỦ ĐỘNG
+// "Hộp quà ba miền": hộp bắt đầu TRỐNG, khách chọn từng món (mỗi miền một món). Hệ thống chỉ ghép sẵn khi khách CHỦ ĐỘNG
 // yêu cầu: đến từ trang chủ với dịp / ngân sách, chọn dịp / ngân sách ở đây, hoặc bấm "Gợi ý ngẫu nhiên".
 // Khách đổi hay bỏ từng ô tùy ý rồi thêm cả hộp (đủ 3 món) vào giỏ, và được chuyển sang giỏ hàng.
 // Ở bước thanh toán, khách tích "Gói quà và kèm thiệp" để được gói chung một hộp và in lời nhắn (miễn phí).
@@ -120,7 +120,7 @@ export default function GiftBoxBuilder({ initial }: { initial: BoxCriteria }) {
   // Thêm cả hộp rồi chuyển thẳng sang giỏ hàng (các món được tick sẵn)
   function addBox() {
     const ids = picks.flatMap((pick) => (pick.product ? [pick.product.id] : []));
-    if (addManyToCart(ids, "Đã thêm Hộp quà Ba Miền vào giỏ hàng")) router.push("/gio-hang");
+    if (addManyToCart(ids, "Đã thêm Hộp quà ba miền vào giỏ hàng")) router.push("/gio-hang");
   }
 
   // Dòng đầu mỗi tab miền (chỉ khi có tiêu chí): món trong ô hợp lựa chọn, món khách tự chọn ngoài khung,
@@ -154,9 +154,9 @@ export default function GiftBoxBuilder({ initial }: { initial: BoxCriteria }) {
       {/* Đầu trang: hình hộp ba ngăn bên trái, dịp tặng và ngân sách bên phải */}
       <section
         aria-label="Hộp quà và lựa chọn"
-        className="grid grid-cols-[minmax(0,1fr)] gap-1 rounded-3xl border border-gold-light/50 bg-gold-soft p-2 sm:p-3 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-3"
+        className="grid grid-cols-[minmax(0,1fr)] gap-1 rounded-3xl border border-gold-light/50 bg-gold-soft p-2 sm:p-3 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-3 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
       >
-        <div className="flex min-w-0 flex-col justify-center px-1 py-3 sm:p-5">
+        <div className="flex min-w-0 flex-col justify-center p-1 md:p-5 xl:p-3">
           <GiftBoxStage picks={picks} noMatch={noMatch} onOpen={openRegion} onRemove={removePick} />
           {/* Ô trống vì miền đó không có món khớp đủ lựa chọn; trống cả ba miền thì một câu chung và nút bỏ tiêu chí */}
           <div role="status">
@@ -192,7 +192,7 @@ export default function GiftBoxBuilder({ initial }: { initial: BoxCriteria }) {
         <GiftCriteria products={products} criteria={criteria} onChange={changeCriteria} onSurprise={surprise} />
       </section>
 
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="mt-3 grid grid-cols-[minmax(0,1fr)] items-start gap-6 md:mt-6 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div id="gift-pickers" className="min-w-0">
           <GiftPicker
             active={tab}
@@ -215,7 +215,7 @@ export default function GiftBoxBuilder({ initial }: { initial: BoxCriteria }) {
                   {/* Món trong ô có hợp dịp / ngân sách không, hoặc vì sao ô trống */}
                   {reason && (
                     <p
-                      className={`mb-3 text-sm font-medium ${reason.warn ? "text-gold-ink" : "text-che"} ${
+                      className={`mb-2 text-sm font-medium md:mb-3 ${reason.warn ? "text-gold-ink" : "text-che"} ${
                         list.length === 0 ? "rounded-2xl border border-dashed border-gold bg-gold-soft px-4 py-8 text-center" : ""
                       }`}
                     >
