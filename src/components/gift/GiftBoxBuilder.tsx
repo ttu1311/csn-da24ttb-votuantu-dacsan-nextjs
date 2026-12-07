@@ -51,6 +51,8 @@ export default function GiftBoxBuilder({ initial }: { initial: BoxCriteria }) {
   // Có dùng món tự ghép (suggestBox) để điền các ô chưa chọn không. Chỉ khi khách yêu cầu: xem chú thích đầu file.
   const [autoFill, setAutoFill] = useState(activeCriteria(initial) > 0);
   const [showAll, setShowAll] = useState(noShowAll);
+  // Món vừa bỏ khỏi ô: vẫn nằm trong danh sách dù ngoài tiêu chí, để bấm lại là chọn lại được
+  const [removed, setRemoved] = useState<Choice>(noChoice);
   const [tab, setTab] = useState<Region>("bac");
 
   if (!isReady) return <LoadingState text="Đang tải đặc sản…" />;
@@ -86,15 +88,18 @@ export default function GiftBoxBuilder({ initial }: { initial: BoxCriteria }) {
     setAutoFill(activeCriteria(next) > 0);
     setChosen(specific ? noChoice : (Object.fromEntries(regionKeys.map((key) => [key, chosen[key] === EMPTY ? null : chosen[key]])) as Choice));
     setShowAll(noShowAll);
+    setRemoved(noChoice);
   }
 
   function choose(region: Region, productId: string) {
     setChosen({ ...chosen, [region]: productId });
+    setRemoved({ ...removed, [region]: null });
   }
 
-  // Bỏ món khỏi ô (kể cả món tự ghép): ô trở về trống
+  // Bỏ món khỏi ô (kể cả món tự ghép): ô trở về trống và KHÔNG tự ghép món khác vào
   function removePick(region: Region) {
     setChosen({ ...chosen, [region]: EMPTY });
+    setRemoved({ ...removed, [region]: picks.find((pick) => pick.region === region)?.product?.id ?? null });
   }
 
   // Bấm một ngăn của hộp (hoặc một món trong tóm tắt): mở tab của miền đó, đưa con trỏ tới tab và cuộn mượt tới danh sách
@@ -115,6 +120,7 @@ export default function GiftBoxBuilder({ initial }: { initial: BoxCriteria }) {
       next[region] = pick?.id ?? null;
     }
     setChosen(next);
+    setRemoved(noChoice);
   }
 
   // Thêm cả hộp rồi chuyển thẳng sang giỏ hàng (các món được tick sẵn)
@@ -203,10 +209,10 @@ export default function GiftBoxBuilder({ initial }: { initial: BoxCriteria }) {
               const picked = picks.find((pick) => pick.region === region)?.product;
               const reason = reasonFor(region, picked);
               const eligibleIds = new Set(eligible[region].map((product) => product.id));
-              // Có tiêu chí thì mặc định chỉ hiện món hợp lựa chọn (cộng món đang nằm trong ô, để khách không "mất" món của mình)
+              // Có tiêu chí thì mặc định chỉ hiện món hợp lựa chọn (cộng món đang nằm trong ô hoặc vừa bỏ ra, để khách không "mất" món của mình)
               const filtered = activeCount > 0 && !showAll[region];
               const list = filtered
-                ? byRegion[region].filter((product) => eligibleIds.has(product.id) || product.id === picked?.id)
+                ? byRegion[region].filter((product) => eligibleIds.has(product.id) || product.id === picked?.id || product.id === removed[region])
                 : byRegion[region];
               const canExpand = activeCount > 0 && eligible[region].length < byRegion[region].length;
               if (byRegion[region].length === 0) return <p className="text-ink-muted">Miền này hiện chưa có sản phẩm.</p>;
@@ -235,7 +241,7 @@ export default function GiftBoxBuilder({ initial }: { initial: BoxCriteria }) {
                           sold={sold.get(product.id) ?? 0}
                           rating={ratings.get(product.id)}
                           eager={region === "bac" && index < 4}
-                          onPick={() => choose(region, product.id)}
+                          onToggle={() => (product.id === picked?.id ? removePick(region) : choose(region, product.id))}
                         />
                       ))}
                     </div>
@@ -245,7 +251,10 @@ export default function GiftBoxBuilder({ initial }: { initial: BoxCriteria }) {
                       type="button"
                       aria-expanded={showAll[region]}
                       aria-controls={`gift-list-${region}`}
-                      onClick={() => setShowAll({ ...showAll, [region]: !showAll[region] })}
+                      onClick={() => {
+                        setShowAll({ ...showAll, [region]: !showAll[region] });
+                        setRemoved({ ...removed, [region]: null });
+                      }}
                       className={`${list.length > 0 ? "mt-4" : ""} ${btnBase} ${btnSecondary} ${btnSmall} w-full !whitespace-normal text-center`}
                     >
                       {showAll[region] ? "Chỉ xem món hợp lựa chọn" : `Xem tất cả món miền này (${byRegion[region].length})`}

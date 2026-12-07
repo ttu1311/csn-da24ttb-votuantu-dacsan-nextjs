@@ -38,7 +38,7 @@ export default function GiftBoxStage({
                     title={product.name}
                     className="relative block h-full w-full overflow-hidden rounded"
                   >
-                    <Image src={product.image} fill alt="" sizes="(min-width: 1280px) 150px, (min-width: 768px) 120px, 72px" className="object-cover" />
+                    <Image src={product.image} fill alt="" loading="eager" sizes="(min-width: 1280px) 150px, (min-width: 768px) 120px, 72px" className="object-cover" />
                   </button>
                   <button
                     type="button"

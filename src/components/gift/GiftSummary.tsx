@@ -56,7 +56,7 @@ export default function GiftSummary({
             <li key={region} className="flex min-h-[4.5rem] items-center gap-3 py-2">
               {product ? (
                 <>
-                  <Image src={product.image} alt="" width={112} height={112} sizes="56px" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
+                  <Image src={product.image} alt="" loading="eager" width={112} height={112} sizes="56px" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
                   <div className="min-w-0 flex-1">
                     <p className="text-balance break-words text-sm font-semibold leading-snug text-ink">{product.name}</p>
                     <p className="text-sm tabular-nums text-ink-muted">{formatVND(product.price)}</p>
@@ -130,7 +130,7 @@ export function GiftBottomBar({ picks, total, canAdd, addLabel, onAdd, onOpen }:
                   }`}
                 >
                   {product ? (
-                    <Image key={product.id} src={product.image} alt="" fill sizes="44px" className="object-cover motion-safe:animate-pop-in" />
+                    <Image key={product.id} src={product.image} alt="" loading="eager" fill sizes="44px" className="object-cover motion-safe:animate-pop-in" />
                   ) : (
                     regions[region].label.replace("Miền ", "")
                   )}

@@ -7,8 +7,9 @@ import { formatRating, type RatingSummary } from "@/lib/reviews";
 import { keepLastWords } from "@/lib/text";
 import type { Product } from "@/types";
 
-// Biến thể gọn của CatalogProductCard để chọn món cho hộp quà: cả thẻ là một radio (bàn phím: Tab vào nhóm,
-// phím mũi tên để đổi món). Món đang trong hộp có viền cam và dấu tích; món không khớp dịp / ngân sách thì ảnh mờ.
+// Biến thể gọn của CatalogProductCard để chọn món cho hộp quà: cả thẻ là một nút bật / tắt (aria-pressed; Enter và Space
+// như bấm chuột). Bấm thẻ chưa chọn thì món vào hộp (thay món cùng miền), bấm thẻ đang chọn thì bỏ ra.
+// Món đang trong hộp có viền cam và dấu tích; món không khớp dịp / ngân sách thì ảnh mờ.
 export default function GiftPickCard({
   product,
   picked,
@@ -17,7 +18,7 @@ export default function GiftPickCard({
   sold,
   rating,
   eager,
-  onPick,
+  onToggle,
 }: {
   product: Product;
   picked: boolean;
@@ -26,18 +27,24 @@ export default function GiftPickCard({
   sold: number;
   rating?: RatingSummary;
   eager: boolean; // mấy thẻ đầu tải ảnh ngay (như trang Sản phẩm)
-  onPick: () => void;
+  onToggle: () => void;
 }) {
   const discount = discountPercent(product);
+  const detailsId = `gift-card-${product.id}`;
   const dimmed = offNote !== null && !picked;
   return (
-    <label
-      className={`group relative flex h-full cursor-pointer flex-col rounded-2xl border-2 bg-white p-1.5 transition-[box-shadow,border-color] duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary sm:p-2 ${
+    <button
+      type="button"
+      aria-pressed={picked}
+      aria-label={picked ? `Bỏ ${product.name} khỏi hộp` : `Chọn ${product.name} vào hộp`}
+      // Nhãn ở trên thay cho chữ trong nút, nên tỉnh, quy cách, giá… được đọc qua phần mô tả
+      aria-describedby={detailsId}
+      onClick={onToggle}
+      className={`group relative flex h-full w-full flex-col rounded-2xl border-2 bg-white p-1.5 text-left transition-[box-shadow,border-color] duration-200 sm:p-2 ${
         picked ? "border-primary shadow-card" : "border-line hover:border-primary/40 hover:shadow-card"
       }`}
     >
-      <input type="radio" name={`gift-${product.region}`} value={product.id} checked={picked} onChange={onPick} className="sr-only" />
-      <span className="relative block overflow-hidden rounded-xl bg-surface">
+      <span className="relative block w-full overflow-hidden rounded-xl bg-surface">
         <Image
           src={product.image}
           alt=""
@@ -58,7 +65,7 @@ export default function GiftPickCard({
           <span className="absolute bottom-2 left-2 rounded-md bg-sale px-2 py-1 text-xs font-bold leading-none text-white">-{discount}%</span>
         )}
       </span>
-      <span className="flex flex-1 flex-col px-1 pb-1 pt-2.5">
+      <span id={detailsId} className="flex w-full flex-1 flex-col px-1 pb-1 pt-2.5">
         <span className="flex min-w-0 items-center gap-1 text-sm text-ink-muted" title={product.origin}>
           <Icon name="pin" size={14} className="text-primary" />
           <span className="truncate">{productProvince(product)}</span>
@@ -77,7 +84,15 @@ export default function GiftPickCard({
           </span>
         )}
         <span className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 pt-2">
-          <span className="whitespace-nowrap font-bold tabular-nums text-ink sm:text-lg">{formatVND(product.price)}</span>
+          <span className="flex flex-wrap items-baseline gap-x-2">
+            <span className="whitespace-nowrap font-bold tabular-nums text-ink sm:text-lg">{formatVND(product.price)}</span>
+            {product.oldPrice && (
+              <span className="whitespace-nowrap text-sm tabular-nums text-ink-muted line-through">
+                <span className="sr-only">Giá cũ </span>
+                {formatVND(product.oldPrice)}
+              </span>
+            )}
+          </span>
           {sold > 0 && <span className="whitespace-nowrap text-xs text-ink-muted">Đã bán {sold}</span>}
         </span>
         {/* Có dịp / ngân sách: món hợp lựa chọn, hay lệch ở đâu */}
@@ -89,6 +104,6 @@ export default function GiftPickCard({
           </span>
         )}
       </span>
-    </label>
+    </button>
   );
 }
