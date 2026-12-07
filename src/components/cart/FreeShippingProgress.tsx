@@ -2,14 +2,22 @@ import { formatVND } from "@/lib/format";
 import { FREE_SHIPPING_MIN } from "@/lib/cart";
 
 // Thanh nhắc trong giỏ hàng và trang thanh toán: còn bao nhiêu nữa thì được miễn phí vận chuyển.
-export default function FreeShippingProgress({ subtotal }: { subtotal: number }) {
+// `compact`: một dòng chữ ngắn và thanh mảnh, không khung (thanh dính đáy ở trang Hộp quà); `aside` = chữ bên phải dòng đó.
+export default function FreeShippingProgress({ subtotal, compact = false, aside }: { subtotal: number; compact?: boolean; aside?: string }) {
   const remaining = Math.max(FREE_SHIPPING_MIN - subtotal, 0);
   const percent = Math.min((subtotal / FREE_SHIPPING_MIN) * 100, 100);
 
   return (
-    <div className="rounded-lg bg-surface p-4">
-      <p className="text-sm text-ink">
-        {remaining > 0 ? (
+    <div className={compact ? "" : "rounded-lg bg-surface p-4"}>
+      <p className={compact ? "flex items-baseline justify-between gap-3 text-xs text-ink" : "text-sm text-ink"}>
+        {compact ? (
+          <>
+            <span className={remaining > 0 ? "" : "font-semibold text-che"}>
+              {remaining > 0 ? `Thêm ${formatVND(remaining)} để miễn phí vận chuyển` : "Được miễn phí vận chuyển"}
+            </span>
+            <span className="shrink-0 text-sm font-bold tabular-nums text-primary">{aside}</span>
+          </>
+        ) : remaining > 0 ? (
           <>
             Mua thêm <span className="font-semibold text-primary">{formatVND(remaining)}</span> để được{" "}
             <span className="font-semibold">miễn phí vận chuyển</span>.
@@ -24,7 +32,7 @@ export default function FreeShippingProgress({ subtotal }: { subtotal: number })
         aria-valuemin={0}
         aria-valuemax={FREE_SHIPPING_MIN}
         aria-valuenow={Math.min(subtotal, FREE_SHIPPING_MIN)}
-        className="mt-3 h-2 overflow-hidden rounded-full bg-white"
+        className={`overflow-hidden rounded-full ${compact ? "mt-1 h-1 bg-line" : "mt-3 h-2 bg-white"}`}
       >
         <div
           className={`h-full rounded-full transition-[width] duration-500 ${remaining > 0 ? "bg-primary" : "bg-che"}`}

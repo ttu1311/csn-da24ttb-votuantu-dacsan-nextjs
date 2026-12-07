@@ -37,7 +37,8 @@
      (chúng dùng bottom: calc(… + var(--bottom-bar, 0px))) và chừa chỗ cho thanh ở cuối trang. */
   @media (max-width: 1023px) {
     html.has-gift-bar {
-      --bottom-bar: 3.5rem;
+      --bottom-bar: 6.25rem;
+      scroll-padding-bottom: var(--bottom-bar); /* Tab tới đâu thì chỗ đó không bị thanh che */
     }
     html.has-gift-bar body {
       padding-bottom: var(--bottom-bar);

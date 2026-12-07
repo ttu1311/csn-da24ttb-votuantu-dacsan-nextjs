@@ -54,10 +54,16 @@ const config: Config = {
           from: { transform: "scaleX(0)" },
           to: { transform: "scaleX(1)" },
         },
-        // Ảnh món vừa chọn hiện ra trong ô của hộp quà (Hộp quà Ba Miền)
+        // Dấu tích trên thẻ và ảnh nhỏ ở thanh đáy khi chọn món (Hộp quà Ba Miền)
         "pop-in": {
           from: { opacity: "0", transform: "scale(0.6)" },
           to: { opacity: "1", transform: "scale(1)" },
+        },
+        // Món mới chọn rơi từ phía nắp xuống ngăn của hộp quà rồi nằm yên
+        "drop-in": {
+          from: { opacity: "0", transform: "translateY(-60%) scale(1.15) rotate(-6deg)" },
+          "70%": { opacity: "1", transform: "translateY(4%) scale(0.98) rotate(0deg)" },
+          to: { opacity: "1", transform: "translateY(0) scale(1) rotate(0deg)" },
         },
         // Bảng gợi ý tìm kiếm ở header: mờ -> rõ, dịch xuống 4px
         "dropdown-in": {
@@ -92,6 +98,7 @@ const config: Config = {
         "fade-up": "fade-up 0.6s ease-out both",
         progress: "progress 3s linear both", // một trang của banner trang chủ (HeroBanner)
         "pop-in": "pop-in 0.3s ease-out both",
+        "drop-in": "drop-in 0.5s ease-out both",
         "dropdown-in": "dropdown-in 0.15s ease-out both",
         "cart-pop": "cart-pop 0.4s ease-out",
         "sheet-up": "sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both",

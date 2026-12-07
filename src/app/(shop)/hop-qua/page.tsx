@@ -18,8 +18,8 @@ export default async function GiftBoxPage({ searchParams }: GiftBoxPageProps) {
   const initial = parseCriteria(first(params.dip), first(params["ngan-sach"]));
 
   return (
-    <PageContainer>
-      <h1 className="mb-6 font-display text-4xl/[1.2] font-bold text-ink md:text-title/[1.2]">Hộp quà Ba Miền</h1>
+    <PageContainer className="py-6 lg:py-10">
+      <h1 className="mb-5 font-display text-4xl/[1.2] font-bold text-ink md:text-title/[1.2]">Hộp quà Ba Miền</h1>
       {/* key: mở trang với dịp hoặc ngân sách khác thì ghép lại từ đầu */}
       <GiftBoxBuilder key={`${initial.occasion}-${initial.budget}`} initial={initial} />
     </PageContainer>
