@@ -7,8 +7,8 @@ import { formatRating, type RatingSummary } from "@/lib/reviews";
 import { keepLastWords } from "@/lib/text";
 import type { Product } from "@/types";
 
-// Biến thể gọn của CatalogProductCard để chọn món cho hộp quà: cả thẻ là một nút bật / tắt (aria-pressed; Enter và Space
-// như bấm chuột). Bấm thẻ chưa chọn thì món vào hộp (thay món cùng miền), bấm thẻ đang chọn thì bỏ ra.
+// Biến thể gọn của CatalogProductCard để chọn món cho hộp quà: cả thẻ là một nút (Enter và Space như bấm chuột),
+// trình đọc màn hình biết món đang chọn hay không qua nhãn "Chọn … vào hộp" / "Bỏ … khỏi hộp". Bấm thẻ chưa chọn thì món vào hộp (thay món cùng miền), bấm thẻ đang chọn thì bỏ ra.
 // Món đang trong hộp có viền cam và dấu tích; món không khớp dịp / ngân sách thì ảnh mờ.
 export default function GiftPickCard({
   product,
@@ -35,7 +35,6 @@ export default function GiftPickCard({
   return (
     <button
       type="button"
-      aria-pressed={picked}
       aria-label={picked ? `Bỏ ${product.name} khỏi hộp` : `Chọn ${product.name} vào hộp`}
       // Nhãn ở trên thay cho chữ trong nút, nên tỉnh, quy cách, giá… được đọc qua phần mô tả
       aria-describedby={detailsId}
