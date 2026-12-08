@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import AddToCartButton from "@/components/product/AddToCartButton";
+import ProductPrice from "@/components/product/ProductPrice";
 import WishlistButton from "@/components/product/WishlistButton";
 import { regionTheme } from "@/components/products/regionTheme";
 import Stars from "@/components/reviews/Stars";
@@ -127,13 +128,7 @@ export default function CatalogProductCard({
 
         <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
           <p className="flex flex-wrap items-baseline gap-x-2">
-            <span className="whitespace-nowrap text-base font-bold tabular-nums text-ink sm:text-lg">{formatVND(product.price)}</span>
-            {product.oldPrice && (
-              <span className="whitespace-nowrap text-sm tabular-nums text-ink-muted line-through">
-                <span className="sr-only">Giá cũ </span>
-                {formatVND(product.oldPrice)}
-              </span>
-            )}
+            <ProductPrice product={product} className="text-base sm:text-lg" oldClassName="text-sm" />
           </p>
           {sold > 0 && <span className="whitespace-nowrap text-xs text-ink-muted sm:text-sm">Đã bán {sold}</span>}
         </div>

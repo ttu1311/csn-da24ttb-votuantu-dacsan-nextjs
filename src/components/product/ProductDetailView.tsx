@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import ContentSidebar, { PageContainer } from "@/components/layout/PageLayout";
+import ProductPrice from "@/components/product/ProductPrice";
 import ProductMiniCard from "@/components/product/ProductMiniCard";
 import RecentlyViewed from "@/components/product/RecentlyViewed";
 import ProductPurchase from "@/components/product/ProductPurchase";
@@ -185,16 +186,8 @@ export default function ProductDetailView({ id }: { id: string }) {
             )}
 
             <div className="mt-6 flex flex-wrap items-baseline gap-3">
-              <span className="whitespace-nowrap text-3xl font-bold text-primary">{formatVND(product.price)}</span>
-              {product.oldPrice && (
-                <>
-                  <span className="whitespace-nowrap text-lg text-ink-muted line-through">
-                    <span className="sr-only">Giá cũ </span>
-                    {formatVND(product.oldPrice)}
-                  </span>
-                  <span className="rounded-full bg-sale px-2.5 py-1 text-xs font-semibold text-white">-{discount}%</span>
-                </>
-              )}
+              <ProductPrice product={product} className="text-3xl" oldClassName="text-lg" plainColor="text-primary" />
+              {product.oldPrice && <span className="rounded-full bg-sale px-2.5 py-1 text-xs font-semibold text-white">-{discount}%</span>}
             </div>
 
             <p className="mt-6 max-w-[520px] text-lg text-ink-muted">{product.shortDescription}</p>

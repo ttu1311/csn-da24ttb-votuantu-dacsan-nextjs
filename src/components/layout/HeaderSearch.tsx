@@ -5,10 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import ProductPrice from "@/components/product/ProductPrice";
 import Icon from "@/components/ui/Icon";
 import { useStore } from "@/context/StoreContext";
 import { useVoiceSearch } from "@/hooks/useVoiceSearch";
-import { formatVND } from "@/lib/format";
 import { getBestSellers } from "@/lib/products";
 import { regionKeys, regions } from "@/lib/regions";
 import { soldCounts } from "@/lib/reviews";
@@ -314,13 +314,7 @@ function SearchBox() {
             </span>
           </span>
           <span className="shrink-0 text-right">
-            <span className="block text-sm font-semibold text-ink">{formatVND(product.price)}</span>
-            {product.oldPrice && (
-              <span className="block text-xs text-ink-muted line-through">
-                <span className="sr-only">Giá cũ </span>
-                {formatVND(product.oldPrice)}
-              </span>
-            )}
+            <ProductPrice product={product} className="block text-sm" oldClassName="block text-xs" />
           </span>
         </Link>
       );

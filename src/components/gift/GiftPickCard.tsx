@@ -1,7 +1,7 @@
 import Image from "next/image";
+import ProductPrice from "@/components/product/ProductPrice";
 import Stars from "@/components/reviews/Stars";
 import Icon from "@/components/ui/Icon";
-import { formatVND } from "@/lib/format";
 import { discountPercent, productProvince } from "@/lib/products";
 import { formatRating, type RatingSummary } from "@/lib/reviews";
 import { keepLastWords } from "@/lib/text";
@@ -84,13 +84,7 @@ export default function GiftPickCard({
         )}
         <span className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 pt-2">
           <span className="flex flex-wrap items-baseline gap-x-2">
-            <span className="whitespace-nowrap font-bold tabular-nums text-ink sm:text-lg">{formatVND(product.price)}</span>
-            {product.oldPrice && (
-              <span className="whitespace-nowrap text-sm tabular-nums text-ink-muted line-through">
-                <span className="sr-only">Giá cũ </span>
-                {formatVND(product.oldPrice)}
-              </span>
-            )}
+            <ProductPrice product={product} className="sm:text-lg" oldClassName="text-sm" />
           </span>
           {sold > 0 && <span className="whitespace-nowrap text-xs text-ink-muted">Đã bán {sold}</span>}
         </span>
