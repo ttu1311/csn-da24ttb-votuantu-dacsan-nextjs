@@ -34,7 +34,6 @@ const linkColumns: { title: string; links: FooterItem[] }[] = [
       { label: "Đổi trả & hoàn tiền", href: "/thong-tin/doi-tra-hoan-tien" },
       { label: "Bảo mật thông tin", href: "/thong-tin/bao-mat-thong-tin" },
       { label: "Điều khoản sử dụng", href: "/thong-tin/dieu-khoan-su-dung" },
-      { label: "Nguồn ảnh", href: "/thong-tin/nguon-anh" },
     ],
   },
 ];

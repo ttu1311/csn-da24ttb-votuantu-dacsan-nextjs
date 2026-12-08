@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ContentSidebar, { PageContainer } from "@/components/layout/PageLayout";
 import { findInfoPage, infoPages, type InfoPage } from "@/data/infoPages";
-import { licenseUrls, type PhotoCredit } from "@/data/photoCredits";
 
 // Các trang hướng dẫn và chính sách: /thong-tin/huong-dan-mua-hang, /thong-tin/chinh-sach-giao-hang, …
 // Nội dung nằm ở src/data/infoPages.ts. Mọi trang được tạo sẵn lúc build; slug khác thì trả về trang 404.
@@ -29,11 +28,9 @@ export default async function InfoPageView({ params }: InfoPageProps) {
       <ContentSidebar sidebarLabel="Các trang hỗ trợ và chính sách" sidebar={<InfoNav current={page.slug} />}>
         <article>
           <h1 className="font-display text-3xl/[1.2] font-semibold text-ink md:text-title/[1.2]">{page.title}</h1>
-          {!page.photoGroups && (
-            <p className="mt-6 rounded-lg bg-gold-soft px-4 py-3 text-sm text-gold-ink">
-              Đặc sản 3 Miền là đồ án học tập: nội dung dưới đây là chính sách mẫu, mô tả cách cửa hàng vận hành.
-            </p>
-          )}
+          <p className="mt-6 rounded-lg bg-gold-soft px-4 py-3 text-sm text-gold-ink">
+            Đặc sản 3 Miền là đồ án học tập: nội dung dưới đây là chính sách mẫu, mô tả cách cửa hàng vận hành.
+          </p>
 
           {page.sections?.map((section) => (
             <section key={section.heading} className="mt-10">
@@ -63,17 +60,6 @@ export default async function InfoPageView({ params }: InfoPageProps) {
             </section>
           ))}
 
-          {page.photoGroups?.map((group) => (
-            <section key={group.heading} className="mt-10">
-              <h2 className="font-display text-2xl font-semibold text-ink">{group.heading}</h2>
-              <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-white">
-                {group.photos.map((photo) => (
-                  <PhotoCreditItem key={photo.image} photo={photo} />
-                ))}
-              </ul>
-            </section>
-          ))}
-
           {page.faq && (
             // Mỗi câu hỏi mở/đóng được (thẻ <details> có sẵn của trình duyệt, không cần JavaScript)
             <div className="mt-10 divide-y divide-line rounded-xl border border-line bg-white">
@@ -96,39 +82,6 @@ export default async function InfoPageView({ params }: InfoPageProps) {
         </article>
       </ContentSidebar>
     </PageContainer>
-  );
-}
-
-const creditLink = "text-primary underline underline-offset-4";
-
-// Một ảnh ở trang "Nguồn ảnh": tên món, tên ảnh gốc (liên kết tới trang nguồn), tác giả, giấy phép và ghi chú
-function PhotoCreditItem({ photo }: { photo: PhotoCredit }) {
-  const licenseUrl = licenseUrls[photo.license];
-  return (
-    <li className="px-5 py-4">
-      <p className="font-semibold text-ink">
-        {photo.product}
-        {photo.illustration && (
-          <span className="ml-2 inline-block rounded-full bg-gold-soft px-2 py-0.5 align-middle text-xs font-semibold text-gold-ink">Ảnh minh họa</span>
-        )}
-      </p>
-      <p className="mt-1 break-words text-sm text-ink-muted">
-        <a href={photo.url} target="_blank" rel="noopener noreferrer" className={creditLink}>
-          “{photo.title}”
-        </a>
-        {" · "}
-        {photo.author}
-        {" · "}
-        {licenseUrl ? (
-          <a href={licenseUrl} target="_blank" rel="noopener noreferrer" className={`whitespace-nowrap ${creditLink}`}>
-            {photo.license}
-          </a>
-        ) : (
-          photo.license
-        )}
-      </p>
-      {photo.note && <p className="mt-1 text-sm text-ink-muted">{photo.note}</p>}
-    </li>
   );
 }
 

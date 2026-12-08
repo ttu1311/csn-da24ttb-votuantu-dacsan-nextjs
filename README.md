@@ -149,7 +149,7 @@ exists only in that phone's browser. It does not appear in the Admin pages opene
 
 | Route | Page |
 | --- | --- |
-| `/` | Homepage, top to bottom (components in `src/components/home`): **banner** laid out like a food magazine (4 pages: ba miền, Miền Bắc, Miền Trung, Miền Nam; text column on the region's colour, the photo from `public/images/banner` left uncovered; a four-tab index underneath whose top line runs as a 3-second progress bar; previous / pause / next buttons, faint until the pointer is over the banner or they have keyboard focus; pauses on hover and keyboard focus; no auto-play with "reduce motion"). **Promise strip**: free shipping from 300.000₫ (`FREE_SHIPPING_MIN`), province and brand on every product, careful packing with free gift wrap, COD or VietQR; each links to the page that explains it. **"Hành trình ba miền"** (section id `san-pham`): a simplified map of Vietnam coloured by region (borders from `provincesByRegion`), with Phú Quốc, small coastal islands and the Hoàng Sa and Trường Sa archipelagos (see Credits); hovering or clicking a region's land or islands selects it (the sea and gaps keep the current one; one region is always selected, Miền Bắc first) and shows up to 3 in-stock products of it (best sellers first, `getBestSellers`) and a button to `/san-pham?region=bac|trung|nam`. From `lg` the region buttons sit beside the map; below `lg` they are three tabs above it (arrow keys work). **"Sản phẩm đang khuyến mãi"** (section id `san-pham-khuyen-mai`): every in-stock product that has an old price higher than its price, biggest discount first, up to 5 in ONE row (4 visible on a computer, 3 or 2 on tablets, swipe on a phone, arrow buttons when some are hidden); it disappears when there is none, so the Admin puts a product in or out by filling or clearing "Giá cũ". **"Bán chạy"**: up to 4 products wearing a "Bán chạy" badge; while the shop has sold nothing it is replaced by **"Quà biếu"**. **"Ghép hộp quà ba miền"**: a fine-line drawing of a three-slot box holding the photos of one random in-stock product per region (new on every page load, each links to the product; `showcaseBox`), a "Ghép hộp quà" button to `/hop-qua`, and the 2 questions (occasion, budget per item) that open `/hop-qua` with the box already filled; an option that would leave all three regions empty is disabled with "Chưa có món" (`unavailableReason` in `src/lib/giftBox.ts`). **"Đặc sản trứ danh"**: up to 4 geographical-indication products. Both shelves use the criteria of "Gợi ý nhanh" (`collectionShelf` in `src/lib/products.ts`), hide themselves when empty and link to `/san-pham?bo-suu-tap=…`; "Quà biếu" and "Đặc sản trứ danh" put products not already shown higher up first. **"Cảm nhận của khách hàng"**: the 3 newest real reviews with a comment, whatever the number of stars, the overall average, and "Xem tất cả N đánh giá", which opens a drawer (from the right; from the bottom on phones) with a star filter whose rows show each level's count and share, sorting by newest or highest, and every review with its product; it closes with ×, Esc or the backdrop. The whole block is hidden while there are no reviews (nothing is pre-written). All product cards are the `/san-pham` card (`CatalogProductCard`); sections fade in once when scrolled to, except with "reduce motion" |
+| `/` | Homepage, top to bottom (components in `src/components/home`): **banner** laid out like a food magazine (4 pages: ba miền, Miền Bắc, Miền Trung, Miền Nam; text column on the region's colour, the photo from `public/images/banner` left uncovered; a four-tab index underneath whose top line runs as a 3-second progress bar; previous / pause / next buttons, faint until the pointer is over the banner or they have keyboard focus; pauses on hover and keyboard focus; no auto-play with "reduce motion"). **Promise strip**: free shipping from 300.000₫ (`FREE_SHIPPING_MIN`), province and brand on every product, careful packing with free gift wrap, COD or VietQR; each links to the page that explains it. **"Hành trình ba miền"** (section id `san-pham`): a simplified map of Vietnam coloured by region (borders from `provincesByRegion`), with Phú Quốc, small coastal islands and the Hoàng Sa and Trường Sa archipelagos; hovering or clicking a region's land or islands selects it (the sea and gaps keep the current one; one region is always selected, Miền Bắc first) and shows up to 3 in-stock products of it (best sellers first, `getBestSellers`) and a button to `/san-pham?region=bac|trung|nam`. From `lg` the region buttons sit beside the map; below `lg` they are three tabs above it (arrow keys work). **"Sản phẩm đang khuyến mãi"** (section id `san-pham-khuyen-mai`): every in-stock product that has an old price higher than its price, biggest discount first, up to 5 in ONE row (4 visible on a computer, 3 or 2 on tablets, swipe on a phone, arrow buttons when some are hidden); it disappears when there is none, so the Admin puts a product in or out by filling or clearing "Giá cũ". **"Bán chạy"**: up to 4 products wearing a "Bán chạy" badge; while the shop has sold nothing it is replaced by **"Quà biếu"**. **"Ghép hộp quà ba miền"**: a fine-line drawing of a three-slot box holding the photos of one random in-stock product per region (new on every page load, each links to the product; `showcaseBox`), a "Ghép hộp quà" button to `/hop-qua`, and the 2 questions (occasion, budget per item) that open `/hop-qua` with the box already filled; an option that would leave all three regions empty is disabled with "Chưa có món" (`unavailableReason` in `src/lib/giftBox.ts`). **"Đặc sản trứ danh"**: up to 4 geographical-indication products. Both shelves use the criteria of "Gợi ý nhanh" (`collectionShelf` in `src/lib/products.ts`), hide themselves when empty and link to `/san-pham?bo-suu-tap=…`; "Quà biếu" and "Đặc sản trứ danh" put products not already shown higher up first. **"Cảm nhận của khách hàng"**: the 3 newest real reviews with a comment, whatever the number of stars, the overall average, and "Xem tất cả N đánh giá", which opens a drawer (from the right; from the bottom on phones) with a star filter whose rows show each level's count and share, sorting by newest or highest, and every review with its product; it closes with ×, Esc or the backdrop. The whole block is hidden while there are no reviews (nothing is pre-written). All product cards are the `/san-pham` card (`CatalogProductCard`); sections fade in once when scrolled to, except with "reduce motion" |
 | `/san-pham` | Product list, redesigned. The page title ("Tất cả sản phẩm", the `h1`) is for screen readers only (`sr-only`), so the quick picks start right under the menu. **"Gợi ý nhanh"** (`QuickPicks`): one row of chips (never wrapped), each with an SVG icon and a product count, for collections the left filters (region, province, price) do not offer. **Bán chạy** = the products wearing a "Bán chạy" badge; **Hàng mới về** = the products wearing a "Mới" badge (both read the same `productBadges` result as the cards); **Được đánh giá cao** = average of at least 4.5 stars from at least 3 reviews (`ratingsByProduct`); **Quà biếu** = products tagged with the gift-box occasion "Quà Tết" or "Biếu ông bà, bố mẹ" (`Product.occasions`, editable in Admin); **Ăn vặt, nhâm nhi** = products tagged with that occasion; **Đặc sản trứ danh** = products whose brand is of kind "Chỉ dẫn địa lý" (geographical indication) in `src/data/brands.ts`; its chip shows the note "Sản phẩm mang chỉ dẫn địa lý được Nhà nước bảo hộ" on hover or keyboard focus (Esc closes it). The criteria are functions in `src/lib/products.ts` (`productCollections`). A chip with 0 products is hidden, so a fresh browser shows the last three; the others appear once there are sales, reviews, low stock or products added by the Admin. One collection at a time, clicking it again clears it; it combines with the left filters, the keyword and the sort, shows as a "Gợi ý: …" chip in the applied conditions, and lives in the address as `?bo-suu-tap=ban-chay|hang-moi|danh-gia-cao|qua-bieu|an-vat|tru-danh` (the old `chi-dan-dia-ly` still works; an unknown or empty collection is ignored). The count sits under the name. On phones the row scrolls sideways; from `md` the chips stretch to share the row (all six fit at 1280px), and on narrower screens the row scrolls, with a faded edge and arrow buttons on the side that still hides chips. **Result bar**: count, sort select, removable chips for the applied conditions ("Xóa tất cả" from 2 chips) and, below `lg`, a "Bộ lọc (n)" button that opens the filters as a bottom sheet (`FilterDrawer`: real dialog, Esc / backdrop closes, Tab stays inside, focus returns, "Xem N sản phẩm" button). **Filters** (left, sticky from `lg`; collapsible groups): region as colour buttons, provinces with a quick search box (the list shows the first 6 provinces plus every ticked one with "Xem thêm N tỉnh" / "Thu gọn"; typing searches all of them; it only lists the provinces of the ticked regions, `provinceOptionsFor`), price with quick levels (under 100.000₫, 100.000–300.000₫, over 300.000₫) plus two number inputs ("Áp dụng khoảng giá"). Price logic is in `src/lib/priceFilter.ts`: `?price=under-100|100-300|over-300` or a custom `?price=min:max` in đồng (either side may be empty); old links `100-200` and `over-200` still work; anything else is ignored. **Product cards** (`CatalogProductCard`): big soft-cornered photo that zooms slightly on hover, province with a pin and a small region-coloured tag (below `sm`, in the two-column phone grid, the tag becomes a colour dot next to the pin, a long province name is cut with "…" and two lines are always reserved for the product name, so cards line up; a very long name takes a third line instead of being cut), stars only when the product has reviews, "Chỉ còn N" only when stock is ≤ `LOW_STOCK`, sold-out products get a dimmed photo, a "Hết hàng" label and a disabled button, the "Bán chạy" / "Top n bán chạy" (6 best sellers) or "Mới" badge (**only products the Admin added in the last 30 days**, counted in calendar days of Vietnam time including today, at most 6, newest first; it reads `Product.addedAt`, which only "Thêm sản phẩm" in Admin writes and editing keeps, never `createdAt`; sample products, later `seedBatches` and products saved before the field existed are never "Mới"; a best seller keeps its "Bán chạy" badge instead; logic in `productBadges`, `src/lib/products.ts`), and a compact outline add-to-cart button that fills on hover / focus (always outlined on phones); when the photo is narrow (two columns on a phone) "Top n bán chạy" shows as "Top n" so it does not cover the ♡ button. **Only the header has a search box.** Keyword, collection and filters live in the address (`?q=`, `?bo-suu-tap=`, `?region=`, `?province=` (both repeatable), `?price=`, `?sort=`), so F5, Back and shared links keep them. Empty result: a small illustration, "Không tìm thấy sản phẩm phù hợp", a button that drops only the keyword, and "Xóa bộ lọc", which clears the keyword, region, province, price and the chosen suggestion (the "Xóa bộ lọc" in the left column only resets region, province and price) |
 | `/san-pham/[id]` | Product detail: price, stock left ("Hết hàng" disables buying), stars, description, information, quantity, "Thêm vào giỏ hàng", "Mua ngay", ♡ wishlist, related products |
 | `/gio-hang` | Cart with a **tick box per product** and "Chọn tất cả": only ticked products are priced and bought, the others stay in the cart. Change quantity (never above the stock), remove, clear all, progress towards free shipping, a short `CHAOBAN` reminder for guests and customers without an order; checkout is blocked while a *ticked* line exceeds the stock |
@@ -164,7 +164,7 @@ exists only in that phone's browser. It does not appear in the Admin pages opene
 | `/tai-khoan/doi-mat-khau` | Change password |
 | `/hop-qua` | "Hộp quà ba miền" (components in `src/components/gift`; the page title is an `sr-only` `h1`, like `/san-pham`, so the box starts right under the menu). **Top**: the same fine-line three-slot box with its lid ajar as on the homepage (`GiftBoxDrawing`); a filled slot shows the real photo of the product (click to change it, × to remove it) and the product drops into the slot (not with "reduce motion"); an empty slot is dashed with the region name. Beside it (under it below `lg`), **chips** for occasion and budget per item (optional; `?dip=` and `?ngan-sach=` pre-select them) and "Gợi ý ngẫu nhiên". The "any" chip ("Dịp nào cũng được" / "Không giới hạn") comes first. Below `md` each chip group is one sideways-scrolling row with faded edges (the chosen chip scrolls into view) and "Gợi ý ngẫu nhiên" is a dice icon beside "Dịp tặng", so the region tabs and the first cards show without scrolling at 390×844. Choosing a criterion fills the box with **one in-stock product per region, only among products matching EVERY chosen criterion** (best seller first). A region with no matching product keeps an **empty slot** marked "Chưa có món" with an explanation under the box (e.g. "Miền Trung chưa có món dưới 100.000₫ hợp dịp “Quà Tết”. Thử đổi ngân sách hoặc dịp tặng."); the box can then be added with the filled slots only. A chip that would leave all three regions empty is disabled ("Chưa có món", `hasAnyMatch`); if that state is still reached (e.g. a direct link such as `?dip=an-vat&ngan-sach=tren-200`), one sentence with "Bỏ ngân sách" / "Bỏ dịp tặng" appears under the box and the main button reads "Chưa có món phù hợp". "Gợi ý ngẫu nhiên" draws only from matching products (trying not to repeat the product already in the slot), or from any in-stock product when no criterion is chosen. **Picking**: one tab per region in the region colours of `/san-pham` (arrow keys work), each saying "Đã chọn" / "Chưa chọn" / "Chưa có món"; the cards are a compact toggle-button version of the product card (`GiftPickCard`; its accessible name switches between "Chọn … vào hộp" and "Bỏ … khỏi hộp"; old price struck through when on sale) with an orange border and a tick on the chosen one. Clicking a card puts the product in its region's slot; clicking the chosen card again removes it and the slot stays empty (an auto-filled product is not replaced). With criteria, a tab lists only matching products (plus the one in the slot), with a "Xem tất cả món miền này (N)" button; the other products then have a dimmed photo and "Ngoài ngân sách" / "Không thuộc dịp này", and can still be picked. **Summary**: from `lg` a sticky panel on the right (three items, total, free-shipping bar, "Thêm hộp quà vào giỏ"); below `lg` the free-shipping bar, total, three thumbnails and the button sit in a bar fixed to the bottom of the screen, and the item details stay under the list. Adding the box goes straight to the cart. Logic in `src/lib/giftBox.ts` |
 | `/tra-cuu-don-hang` | Order lookup without login: order code + phone number. Reads `?ma=` to pre-fill the order code (saved or shared links) |
-| `/thong-tin/[slug]` | Help and policy pages (content in `src/data/infoPages.ts`): buying guide, payment, FAQ, shipping, returns, privacy, terms, and **Nguồn ảnh** (photo, map and font credits; the photo list is `src/data/photoCredits.ts`) |
+| `/thong-tin/[slug]` | Help and policy pages (content in `src/data/infoPages.ts`): buying guide, payment, FAQ, shipping, returns, privacy and terms |
 | `/admin` | Admin dashboard: 5 stat cards (`AdminStatCards`): **Doanh thu** is the wide main card (the big number is the revenue of the **last 30 days**, marked with a small "30 ngày qua" label, with the change against the 30 days before, a 14-day sparkline and "Tổng từ trước tới nay" = all-time revenue of completed orders), **Đơn hàng** (same: big number = orders placed in the last 30 days, every order counted including cancelled ones, same comparison and sparkline, plus the all-time total and the number of cancelled orders), **Chờ thanh toán** (amber, with a pulsing dot and "Cần xác nhận" when there are unpaid transfers; the dot stops under `prefers-reduced-motion`), whose card opens the orders page with `?thanh-toan=chua-thanh-toan`, **Sản phẩm**, **Người dùng**; the cards with a link are clickable as a whole. The change is "Tăng/Giảm N%", or "Kỳ đầu tiên có …" when the previous period is 0. Logic: `trendSummary`, `periodChange` in `src/lib/stats.ts`. **Revenue chart** by day (30 days) / week (12) / quarter (8) / year (completed orders, by order date): four summary tiles (total, orders, average per order, best day/week/quarter/year), gradient bars (the current period is darker; bars grow up when the page opens), a dashed "Kỳ trước" line of the previous window of the same length (toggle; not available for "Năm"), a faint stub on days without revenue, a tooltip on hover / touch / ← →, and an illustration with a sentence when there is no revenue (`revenueSeries(…, back)` in `src/lib/stats.ts`); two "shelf" panels side by side, **Sản phẩm hết hàng** (stock ≤ 0, by name) and **Sản phẩm sắp hết hàng** (1..`LOW_STOCK` left, fewest first, with a small stock gauge), each row with photo, region, province and an "Nhập thêm" link to the edit page, scrolling after 6 rows; **Đơn theo trạng thái** is a hand-drawn SVG donut (total in the middle, one colour per status from `orderStatusColors` in `src/lib/orders.ts`) with a legend of dot, name, count and percent; "Chờ xác nhận" shows a "Cần xử lý" tag when above 0; hovering or focusing a segment / legend row highlights both, and clicking opens `/admin/don-hang` already filtered by that status (`?trang-thai=…`); no orders = grey ring and "Chưa có đơn hàng" (`statusShares`). **Bán chạy nhất** (top 5, `topSellers`): rank medal (gold / silver / bronze with the digit), photo, name (link to the edit page), region chip, a proportional bar under the name, and a fixed-width right column with "N đã bán" and the product's revenue (completed orders). **Tồn kho nhiều nhất** (top 10 by stock; ties: higher stock value first, then name): bars in the site palette (stock = turmeric to terracotta, sold = light coffee), 3 summary tiles with icons, a "Chưa có lượt bán" tag on products with no sale and, when any, a hint with a "Tạo mã giảm giá" link to `/admin/ma-giam-gia`; the stock and value columns have a fixed width so they line up. The three panels use the same card style and icon heading (`AdminSectionHeader`); the first two sit side by side from `lg` with equal height, the stock panel takes a full row. Recent orders |
 | `/admin/san-pham` | Admin: product list with stock, delete. A row of filter chips above the table ("Tất cả" and "Miền Bắc / Trung / Nam", each with its product count) and, once a region is chosen, a province select listing that region's provinces (with counts). The region of a product is decided **by its province of origin** (`regionOfProduct` in `src/lib/products.ts`, using `provincesByRegion` in `src/data/provinces.ts`, not the product's `region` field); a product whose province belongs to no region only shows under "Tất cả". The choice lives in the URL like on `/admin/don-hang`: `?mien=bac\|trung\|nam&tinh=<province>` (unknown values are ignored; changing the region resets the province); no match shows "Không có sản phẩm nào phù hợp" with a "Xóa bộ lọc" button. A search box above the chips (`?q=`, with a × button) matches the **name, province / origin and brand**, ignoring case and accents ("banh pia" finds "Bánh pía"; `matchesAdminProductSearch` in `src/lib/search.ts`) and combines with the region and province filters; the numbers on the chips and in the province select count the products matching the typed text, and a province with no match is greyed out and cannot be picked; "Xóa bộ lọc" clears the text as well; the "x/60 sản phẩm" line follows the result. There is no sorting or pagination on this page yet |
 | `/admin/san-pham/them` | Admin: add a product. The province must belong to the chosen region |
@@ -256,7 +256,7 @@ read from `localStorage`. This avoids hydration errors, because the server has n
 
 ## Notes and limitations
 
-- **Brands** are real brands / labels, written from public information (sources in "Credits"). `src/data/brands.ts` says what
+- **Brands** are real brands / labels, written from public information (sources in "Brand sources" below). `src/data/brands.ts` says what
   each one is; which products a brand makes comes from the product list. In the Cà Mau products the "brand" is the
   **collective trademark of the place** (e.g. "Mật ong U Minh Hạ"), not one company. Đặc sản 3 Miền is a student project, **not** a
   dealer of these brands, and the prices and packs are sample values. Admin can only choose a brand from this list.
@@ -338,7 +338,7 @@ read from `localStorage`. This avoids hydration errors, because the server has n
   (capped at the subtotal) for an account with no order except cancelled ones, so a cancelled first order gives it back. Checkout
   shows "Đơn đầu tiên của bạn? Dùng mã CHAOBAN giảm 20.000₫" with an "Áp dụng" button while the customer is eligible and has no
   discount code yet; `placeOrder` checks it again through `applyCodes`. The Admin cannot create a code named `CHAOBAN`, `HANHTRINH50` or `HOCHIEU50`.
-- The help and policy pages are sample policies for this student project, and each page says so (the photo credits page is not a policy and has no such note).
+- The help and policy pages are sample policies for this student project, and each page says so.
 
 ## Troubleshooting
 
@@ -360,159 +360,7 @@ sharp at any size. The footer adds the line "TINH HOA ẨM THỰC VIỆT". The s
 (`src/components/brand/Logo.tsx`). The pictures are bitmaps (not vectors): sharp up to about 3× the size shown on the site; for
 print, ask the designer for a vector or a larger file.
 
-## Credits
-
-Photos: Wikimedia Commons (full list below). Fonts: the whole site is set in Arial (a system font, nothing to download); only the shop name in the logo, the italic line of the homepage banner and, on the admin dashboard, the "HẾT HÀNG" stamp of the stock panels use Lora.
-
-Font Lora (`src/app/fonts`, loaded with `next/font/local`, so the build downloads nothing): the official variable webfonts
-`Lora[wght].woff2` and `Lora-Italic[wght].woff2` of Lora **v3.021** by Cyreal (The Lora Project Authors), unmodified (only the
-file names were changed), from https://github.com/cyrealtype/Lora-Cyrillic/releases/tag/v3.021. Licence: **SIL Open Font License
-1.1**, with Reserved Font Name "Lora"; the licence text is `src/app/fonts/OFL.txt`.
-
-Map of Vietnam on the homepage (`src/data/vietnamMap.ts`, generated): the mainland and Phú Quốc come from **Natural Earth** 1:10m "Admin 1 – States, Provinces" (https://www.naturalearthdata.com, public domain; downloaded from github.com/nvkelso/natural-earth-vector), the 63 former provinces merged into the three regions of `provincesByRegion` and simplified with the shared borders kept identical. Phú Quốc is enlarged 1.6×; the small coastal islands and the Hoàng Sa and Trường Sa archipelagos are dots placed by their approximate coordinates and drawn larger than life. It is an illustration, not a map for reference; no other country is drawn.
-
-Homepage banner photos (`public/images/banner`): supplied by the shop owner (illustrations; the dishes are not all products sold in the shop).
-
-The website shows the same photo list on `/thong-tin/nguon-anh` (`src/data/photoCredits.ts`): change both together.
-
-Photos of the products (Wikimedia Commons; each one cropped to a square and resized). **"Illustration"** means the photo shows
-the same kind of product but was not made or photographed at the place in the product name (or the file page does not say
-where). No two products use the same source photo.
-
-Miền Bắc (20 products):
-
-
-- `p-banh-cay-lang-nguyen.jpg`: "Bánh cáy" by Nguyễn Thanh Quang, CC BY-SA 4.0 (làng Nguyễn, Thái Bình cũ) —
-  https://commons.wikimedia.org/wiki/File:B%C3%A1nh_c%C3%A1y.JPG
-- `p-banh-dau-xanh-hai-duong.jpg`: "Bánh đậu xanh" by Hoangkid, CC BY-SA 4.0 (a Hải Dương brand) —
-  https://commons.wikimedia.org/wiki/File:B%C3%A1nh_%C4%91%E1%BA%ADu_xanh.jpg
-- `p-banh-gai-ninh-giang.jpg`: "Banh gai 3" by Phó Nháy, public domain — **illustration** (bánh gai of Nam Định; contrast and
-  saturation raised slightly) — https://commons.wikimedia.org/wiki/File:Banh_gai_3.jpg
-- `p-buoi-doan-hung.jpg`: "Pomelo fruit" by Ivar Leidus, CC BY-SA 4.0 — **illustration** (background extended at the top and
-  bottom to make it square) — https://commons.wikimedia.org/wiki/File:Pomelo_fruit.jpg
-- `p-cha-muc-ha-long.jpg`: "Chả mực" by Hoangkid (Đặng Thái Hoàng), CC BY-SA 4.0 (Hạ Long) —
-  https://commons.wikimedia.org/wiki/File:Ch%E1%BA%A3_m%E1%BB%B1c.jpg
-- `p-che-shan-tuyet-moc-chau.jpg`: "Che Shan tuyet" by VuThiAnh, public domain — **illustration** (Shan tuyết tea photographed
-  in Hà Nội) — https://commons.wikimedia.org/wiki/File:Che_Shan_tuyet.JPG
-- `p-com-chay-ninh-binh.jpg`: "Cơm cháy Ninh Bình" by Nguyễn Thanh Quang, CC BY-SA 3.0 —
-  https://commons.wikimedia.org/wiki/File:C%C6%A1m_ch%C3%A1y_Ninh_B%C3%ACnh.JPG
-- `p-gao-tam-dien-bien.jpg`: "JasmineRice" by Henningklevjer, CC BY-SA 2.5 — **illustration** —
-  https://commons.wikimedia.org/wiki/File:JasmineRice.jpg
-- `p-hat-de-trung-khanh-v2.jpg`: "Chestnuts roasted" by Achromatic, CC BY 3.0 — **illustration** (530 px, the largest usable
-  size) — https://commons.wikimedia.org/wiki/File:Chestnuts_roasted.jpg
-- `p-hoa-hoi-lang-son.jpg`: "Dried Star Anise Fruit Seeds" by Sanjay Acharya, CC BY-SA 4.0 — **illustration** —
-  https://commons.wikimedia.org/wiki/File:Dried_Star_Anise_Fruit_Seeds.jpg
-- `p-long-nhan-hung-yen.jpg`: "Seedless longan jerky" by Fumikas Sagisavas, CC0 — **illustration** (photographed in China) —
-  https://commons.wikimedia.org/wiki/File:Seedless_longan_jerky.jpg
-- `p-mat-ong-bac-ha-meo-vac-v2.jpg`: "Antiguan honey products at an exhibition in Saint Lucia" by the Government of Antigua and
-  Barbuda, public domain — **illustration** —
-  https://commons.wikimedia.org/wiki/File:Antiguan_honey_products_at_an_exhibition_in_Saint_Lucia.jpg
-- `p-mien-dong-binh-lieu-v3.jpg`: "Canna noodles (Canna edulis)" by Michael Hermann, CC BY-SA 3.0 — **illustration** (noodles made from canna
-  starch drying in Na Rì, Bắc Kạn cũ, not Bình Liêu; cropped to the noodles) — https://commons.wikimedia.org/wiki/File:Canna_noodles_(Canna_edulis).JPG
-- `p-o-mai.jpg`: "O mai chanh com" by VuThiAnh, public domain — **illustration** (ô mai chanh cốm, a close kind of ô mai) —
-  https://commons.wikimedia.org/wiki/File:O_mai_chanh_com.JPG
-- `p-que-van-yen.jpg`: "Cassia bark - (2)" by trophygeek, CC BY 2.0 — **illustration** —
-  https://commons.wikimedia.org/wiki/File:Cassia_bark_-_(2).jpg
-- `p-thao-qua-lai-chau.jpg`: "Dried Yunnan grass fruit" by Fumikas Sagisavas, CC0 — **illustration** (photographed in China) —
-  https://commons.wikimedia.org/wiki/File:Dried_Yunnan_grass_fruit.jpg
-- `p-thit-trau-gac-bep.jpg`: "Thịt trâu gác bếp Tả Phìn Hồ" by GiangLy, CC BY-SA 4.0 — **illustration** (Tả Phìn Hồ, Hà Giang cũ,
-  not Sơn La) — https://commons.wikimedia.org/wiki/File:Th%E1%BB%8Bt_tr%C3%A2u_g%C3%A1c_b%E1%BA%BFp_T%E1%BA%A3_Ph%C3%ACn_H%E1%BB%93.jpg
-- `p-tra-thai-nguyen.jpg`: "Tra sen - Vietnamese Lotus Tea" by VuThiAnh, public domain — **illustration** (Vietnamese tea
-  photographed in Hà Nội, not Tân Cương tea) — https://commons.wikimedia.org/wiki/File:Tra_sen_-_Vietnamese_Lotus_Tea.JPG
-- `p-tuong-ban-v3.jpg`: "Chum ủ tương Bần, Hưng Yên, 2024" by Truyền hình Hưng Yên (HYTV), CC BY 3.0 —
-  https://commons.wikimedia.org/wiki/File:Chum_%E1%BB%A7_t%C6%B0%C6%A1ng_B%E1%BA%A7n,_H%C6%B0ng_Y%C3%AAn,_2024.png
-- `p-vai-thieu-say-luc-ngan.jpg`: "Dried lychee (1)" by Fumikas Sagisavas, CC0 — **illustration** (photographed in China) —
-  https://commons.wikimedia.org/wiki/File:Dried_lychee_(1).jpg
-
-
-Miền Trung (20 products):
-
-- `p-nem-chua-thanh-hoa.jpg` (Nem chua Thanh Hóa): "Nem chua" by Ron Diggity, CC BY 2.0 — **illustration** (nem chua at a restaurant, not checked as Thanh Hóa) —
-  https://commons.wikimedia.org/wiki/File:Nem_chua.jpg
-- `p-keo-cu-do-ha-tinh.jpg` (Kẹo cu đơ Hà Tĩnh): "KeoCudo" by Lưu Ly at vi.wikipedia, public domain — **illustration** (place not stated) —
-  https://commons.wikimedia.org/wiki/File:KeoCudo.JPG
-- `p-khoai-deo-quang-binh-v2.jpg` (Khoai deo Quảng Bình): "Hoshi-imo 001" by Ocdp, CC0 — **illustration** (Japanese hoshi-imo, dried sweet potato) —
-  https://commons.wikimedia.org/wiki/File:Hoshi-imo_001.jpg
-- `p-che-vang-quang-tri.jpg` (Chè vằng Quảng Trị): "Chè vằng" by Viethavvh, CC BY-SA 3.0 — **illustration** (place not stated) —
-  https://commons.wikimedia.org/wiki/File:Ch%C3%A8_v%E1%BA%B1ng.jpg
-- `p-me-xung-hue.jpg` (Mè xửng Huế): "Caramelo de mango con sésamo y maní · Vietnam" by Seba Della y Sole Bossio, CC BY 2.0 (sesame candy from Huế) —
-  https://commons.wikimedia.org/wiki/File:Caramelo_de_mango_con_s%C3%A9samo_y_man%C3%AD_%C2%B7_Vietnam.jpg
-- `p-banh-trang-dai-loc.jpg` (Bánh tráng Đại Lộc): "Handmade rice paper wrappers drying on bamboo mats" by Wanderingspoon, CC BY-SA 4.0 — **illustration** (place not stated) —
-  https://commons.wikimedia.org/wiki/File:Handmade_rice_paper_wrappers_drying_on_bamboo_mats.jpg
-- `p-toi-ly-son-v2.jpg` (Tỏi Lý Sơn): "Garlic bulbs and cloves" by Ivar Leidus, CC BY-SA 4.0 — **illustration** —
-  https://commons.wikimedia.org/wiki/File:Garlic_bulbs_and_cloves.jpg
-- `p-ho-tieu-chu-se.jpg` (Hồ tiêu Chư Sê): "Black Peppercorns (4422070187)" by Ryan Snyder, CC BY 2.0 — **illustration** —
-  https://commons.wikimedia.org/wiki/File:Black_Peppercorns_(4422070187).jpg
-- `p-nho-say-ninh-thuan-v2.jpg` (Nho sấy Ninh Thuận): "2023 Rodzynki (1)" by Jacek Halicki, CC BY-SA 4.0 — **illustration** —
-  https://commons.wikimedia.org/wiki/File:2023_Rodzynki_(1).jpg
-- `p-muc-mot-nang-nha-trang.jpg` (Mực một nắng Nha Trang): "Phan Thiết ng25th7n2023 (mực một nắng Phan Thiết) (2)" by Phương Huy, CC0 — **illustration** (one-sun squid of Phan Thiết, not Nha Trang) —
-  https://commons.wikimedia.org/wiki/File:Phan_Thi%E1%BA%BFt_ng25th7n2023_(m%E1%BB%B1c_m%E1%BB%99t_n%E1%BA%AFng_Phan_Thi%E1%BA%BFt)_(2).jpg
-- `p-dau-tay-say-da-lat.jpg` (Dâu tây sấy dẻo Đà Lạt): "Dried Strawberries" by Fumikas Sagisavas, CC0 — **illustration** (photographed in China) —
-  https://commons.wikimedia.org/wiki/File:Dried_Strawberries.jpg
-- `p-ca-phe-khe-sanh-v2.jpg` (Cà phê Khe Sanh): "Roasted coffee beans in white bowl" by Alorin, CC BY 4.0 — **illustration** —
-  https://commons.wikimedia.org/wiki/File:Roasted_coffee_beans_in_white_bowl.png
-- `p-yen-sao-khanh-hoa.jpg` (Yến sào Khánh Hòa): "Yến sào thô" by Yensaolocoi, CC0 — **illustration** (place not stated) —
-  https://commons.wikimedia.org/wiki/File:Y%E1%BA%BFn_s%C3%A0o_th%C3%B4.jpg
-- `p-duong-phen-quang-ngai.jpg` (Đường phèn Quảng Ngãi): "Đường phèn dạng hạt" by Southern Vietnam, CC BY-SA 4.0 — **illustration** (place not stated) —
-  https://commons.wikimedia.org/wiki/File:%C4%90%C6%B0%E1%BB%9Dng_ph%C3%A8n_d%E1%BA%A1ng_h%E1%BA%A1t.jpg
-- `p-banh-kho-me-v2.jpg` (Bánh khô mè Cẩm Lệ): "Sesame biscuits" by GeorgeTan#5 signs off, CC0 — **illustration** —
-  https://commons.wikimedia.org/wiki/File:Sesame_biscuits.jpg
-- `p-ca-phe-v2.jpg` (Cà phê hạt Buôn Ma Thuột): "Roasted coffee beans" by MarkSweep, public domain — **illustration** —
-  https://commons.wikimedia.org/wiki/File:Roasted_coffee_beans.jpg
-- `p-mach-nha-thi-pho.jpg` (Mạch nha Thi Phổ): "Maltose syrup" by FotoosVanRobin, CC BY-SA 2.0 — **illustration** (place not stated) —
-  https://commons.wikimedia.org/wiki/File:Maltose_syrup.jpg
-- `p-bo-mot-nang-krong-pa.jpg` (Bò một nắng Krông Pa): "Beef sticks drying in the sun" by Basile Morin, CC BY-SA 4.0 — **illustration** (photographed in Laos) —
-  https://commons.wikimedia.org/wiki/File:Beef_sticks_drying_in_the_sun.jpg
-- `p-nuoc-mam-phan-thiet-v2.jpg` (Nước mắm Phan Thiết): "Sauce de poisson" by Assassas77, CC BY-SA 4.0 — **illustration** (a bowl of fish sauce, no label) —
-  https://commons.wikimedia.org/wiki/File:Sauce_de_poisson.jpg
-- `p-cam-vinh.jpg` (Cam Vinh): "Cam Vinh - một loại cam đặc sản Nghệ An" by Hangphuong86, CC BY-SA 3.0 (cropped to leave out the traceability sticker) —
-  https://commons.wikimedia.org/wiki/File:Cam_Vinh_-_m%E1%BB%99t_lo%E1%BA%A1i_cam_%C4%91%E1%BA%B7c_s%E1%BA%A3n_Ngh%E1%BB%87_An.JPG
-
-Miền Nam (20 products; the 5 Cà Mau photos and the coconut candy are listed below):
-
-- `p-banh-trang-phoi-suong-v2.jpg` (Bánh tráng phơi sương Trảng Bàng): "Bánh tráng TB" by Vietcuongdao, CC BY-SA 4.0 — **illustration** (cropped to the stack of rice paper; place not stated) —
-  https://commons.wikimedia.org/wiki/File:B%C3%A1nh_tr%C3%A1ng_TB.jpg
-- `p-hat-dieu-binh-phuoc.jpg` (Hạt điều Bình Phước): "Hạt điều Bình Phước, tháng 12 năm 2016 (1)" by Phương Huy, public domain —
-  https://commons.wikimedia.org/wiki/File:H%E1%BA%A1t_%C4%91i%E1%BB%81u_B%C3%ACnh_Ph%C6%B0%E1%BB%9Bc,_th%C3%A1ng_12_n%C4%83m_2016_(1).jpg
-- `p-kho-ca-dua-can-gio-v2.jpg` (Khô cá dứa Cần Giờ): "Khô cá tra" by Bùi Thụy Đào Nguyên, CC BY-SA 3.0 — **illustration** (dried **cá tra**, a close relative of cá dứa, in southern Vietnam) —
-  https://commons.wikimedia.org/wiki/File:Kh%C3%B4_c%C3%A1_tra.jpg
-- `p-nem-lai-vung.jpg` (Nem Lai Vung): "Nem chua Lai Vung" by TUIBAJAVE, CC BY-SA 4.0 —
-  https://commons.wikimedia.org/wiki/File:Nem_chua_Lai_Vung.jpg
-- `p-hat-sen-dong-thap.jpg` (Hạt sen sấy Đồng Tháp): "Hạt sen và táo tàu ng30th6n2022 (2)" by Phương Huy, CC0 — **illustration** (place not stated) —
-  https://commons.wikimedia.org/wiki/File:H%E1%BA%A1t_sen_v%C3%A0_t%C3%A1o_t%C3%A0u_ng30th6n2022_(2).jpg
-- `p-hu-tieu-my-tho-v2.jpg` (Hủ tiếu khô Mỹ Tho): "Rice vermicelli" by Popo le Chien, CC BY-SA 3.0 — **illustration** (dried rice noodles) —
-  https://commons.wikimedia.org/wiki/File:Rice_vermicelli.jpg
-- `p-lap-xuong-soc-trang-v2.jpg` (Lạp xưởng Sóc Trăng): "Sichuan sausages" by Fumikas Sagisavas, CC0 — **illustration** (Sichuan sausages, photographed in China) —
-  https://commons.wikimedia.org/wiki/File:Sichuan_sausages.jpg
-- `p-mam-chau-doc.jpg` (Mắm cá lóc Châu Đốc): "Mắm cá lóc" by Bùi Thụy Đào Nguyên, CC BY-SA 3.0 —
-  https://commons.wikimedia.org/wiki/File:M%E1%BA%AFm_c%C3%A1_l%C3%B3c.JPG
-- `p-duong-thot-not-v2.jpg` (Đường thốt nốt An Giang): "Palmsugar" by Badagnani, CC BY 3.0 — **illustration** (Thai palm sugar cakes) —
-  https://commons.wikimedia.org/wiki/File:Palmsugar.jpg
-- `p-xoai-cat-hoa-loc.jpg` (Xoài cát Hòa Lộc): "Xoài cát Hòa Lộc" by Hungda, CC0 (Hòa Lộc mangoes at a market in Cần Thơ) —
-  https://commons.wikimedia.org/wiki/File:Xo%C3%A0i_c%C3%A1t_H%C3%B2a_L%E1%BB%99c.JPG
-- `p-dua-sap-cau-ke.jpg` (Dừa sáp Cầu Kè): "Dừa sáp Cầu Kè, Trà Vinh." by Dongson.vmvn, CC BY-SA 3.0 —
-  https://commons.wikimedia.org/wiki/File:D%E1%BB%ABa_s%C3%A1p_C%E1%BA%A7u_K%C3%A8,_Tr%C3%A0_Vinh..jpg
-- `p-banh-pia-v2.jpg` (Bánh pía Sóc Trăng): "Bánh pía 02" by Nguyễn Thanh Quang, CC BY-SA 3.0 — **illustration** (place not stated) —
-  https://commons.wikimedia.org/wiki/File:B%C3%A1nh_p%C3%ADa_02.JPG
-- `p-nuoc-mam-v2.jpg` (Nước mắm cá cơm Phú Quốc): "Phu quoc fabication de nuoc mam" by ntt, CC BY-SA 3.0 (fish sauce vats on Phú Quốc; cropped so that only one small handwritten batch date remains) —
-  https://commons.wikimedia.org/wiki/File:Phu_quoc_fabication_de_nuoc_mam.jpg
-- `p-muoi-tom-tay-ninh.jpg` (Muối tôm Tây Ninh): "Khu nghỉ dưỡng ở Cái Bè (khu nhà ăn, muối tôm Tây Ninh phơi khô)" by Phương Huy, CC BY-SA 4.0 — **illustration** (Tây Ninh shrimp salt drying, photographed in Cái Bè; tightly cropped) —
-  https://commons.wikimedia.org/wiki/File:Khu_ngh%E1%BB%89_d%C6%B0%E1%BB%A1ng_%E1%BB%9F_C%C3%A1i_B%C3%A8_(khu_nh%C3%A0_%C4%83n,_mu%E1%BB%91i_t%C3%B4m_T%C3%A2y_Ninh_ph%C6%A1i_kh%C3%B4).jpg
-
-Photos of the Cà Mau products and the coconut candy (cropped and resized):
-
-- `p-cua-bien-nam-can.jpg`: "Cua Cà Mau bán trên đường NS, ng30th7n2023 (3)" by Phương Huy, CC BY-SA 4.0 —
-  https://commons.wikimedia.org/wiki/File:Cua_C%C3%A0_Mau_b%C3%A1n_tr%C3%AAn_%C4%91%C6%B0%E1%BB%9Dng_NS,_ng30th7n2023_(3).jpg
-- `p-tom-kho-rach-goc.jpg`: "Đặc sản Tôm khô Cà Mau" by Dongson.vmvn, CC BY-SA 3.0 —
-  https://commons.wikimedia.org/wiki/File:%C4%90%E1%BA%B7c_s%E1%BA%A3n_T%C3%B4m_kh%C3%B4_C%C3%A0_Mau.jpg
-- `p-ba-khia-muoi.jpg`: "Ba khía muối" by Baoothersks, CC BY-SA 4.0 (only 577 px on the short side; kept on purpose) —
-  https://commons.wikimedia.org/wiki/File:Ba_kh%C3%ADa_mu%E1%BB%91i.jpg
-- `p-kho-ca-boi.jpg`: "Khô cá sặc rằn" by Bùi Thụy Đào Nguyên, CC BY-SA 3.0 (cropped; the fish were photographed at a market in Bạc Liêu) —
-  https://commons.wikimedia.org/wiki/File:Kh%C3%B4_c%C3%A1_s%E1%BA%B7c_r%E1%BA%B1n.jpg
-- `p-mat-ong-u-minh-ha.jpg`: "Honey Bottle" by JJ Harrison, CC BY-SA 3.0 (background extended to make it square) —
-  https://commons.wikimedia.org/wiki/File:Honey_Bottle.jpg
-- `p-keo-dua-ben-tre.jpg`: "Ben Tre Cocoa-coconut candy (1)" by Fumikas Sagisavas, CC0 (cropped) —
-  https://commons.wikimedia.org/wiki/File:Ben_Tre_Cocoa-coconut_candy_(1).jpg
+## Brand sources
 
 Sources for the brand introductions in `src/data/brands.ts` (public articles, checked in November 2026; they may change):
 

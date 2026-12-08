@@ -3,7 +3,6 @@ import { PASSPORT_COUPON, WELCOME_COUPON } from "@/lib/coupons";
 import { formatVND } from "@/lib/format";
 import { orderStatuses, orderStatusLabels } from "@/lib/orders";
 import { storeContact } from "@/data/contact";
-import { photoCreditGroups, type PhotoCreditGroup } from "@/data/photoCredits";
 import { bankAccount } from "@/data/payment";
 
 // Nội dung các trang hướng dẫn và chính sách (/thong-tin/<slug>), liên kết từ Footer.
@@ -24,7 +23,6 @@ export type InfoPage = {
   description: string; // một câu, dùng cho thẻ meta và dưới tiêu đề
   sections?: InfoSection[];
   faq?: { question: string; answer: string }[];
-  photoGroups?: PhotoCreditGroup[]; // trang "Nguồn ảnh": danh sách ghi công (trang này không phải chính sách mẫu)
 };
 
 const shipping = formatVND(SHIPPING_FEE);
@@ -260,7 +258,7 @@ export const infoPages: InfoPage[] = [
         list: [
           "Giá và quy cách sản phẩm là giá trị mẫu, không phải giá thị trường.",
           "Tên thương hiệu được ghi theo thông tin công khai để giới thiệu nguồn gốc; Đặc sản 3 Miền không phải đại lý hay nhà phân phối của các thương hiệu này.",
-          "Ảnh sản phẩm lấy từ Wikimedia Commons; tác giả và giấy phép xem ở trang Nguồn ảnh.",
+          "Ảnh sản phẩm lấy từ Wikimedia Commons.",
         ],
       },
       {
@@ -268,30 +266,6 @@ export const infoPages: InfoPage[] = [
         paragraphs: ["Bạn chịu trách nhiệm với thông tin mình nhập. Không dùng thông tin cá nhân thật hoặc mật khẩu thật trên bản demo này."],
       },
     ],
-  },
-  {
-    slug: "nguon-anh",
-    group: "Chính sách",
-    title: "Nguồn ảnh",
-    description: "Tác giả và giấy phép của ảnh, bản đồ và phông chữ dùng trên website.",
-    sections: [
-      {
-        heading: "Ảnh sản phẩm",
-        paragraphs: [
-          "Ảnh sản phẩm lấy từ Wikimedia Commons; mỗi ảnh đã được cắt thành hình vuông và thu nhỏ. Danh sách từng ảnh ở bên dưới.",
-          "“Ảnh minh họa” là ảnh cùng loại sản phẩm nhưng không chụp tại địa phương trong tên món, hoặc trang nguồn không ghi nơi chụp.",
-        ],
-      },
-      {
-        heading: "Hình ảnh và phông chữ khác",
-        list: [
-          "Ảnh banner trang chủ: do chủ cửa hàng cung cấp; là ảnh minh họa, không phải món nào trong ảnh cũng đang bán.",
-          "Bản đồ Việt Nam ở trang chủ: dựng từ dữ liệu Natural Earth (phạm vi công cộng), đã đơn giản hóa; chỉ để minh họa, không dùng để tra cứu.",
-          "Phông chữ Lora: của Cyreal (The Lora Project Authors), giấy phép SIL Open Font License 1.1.",
-        ],
-      },
-    ],
-    photoGroups: photoCreditGroups,
   },
 ];
 

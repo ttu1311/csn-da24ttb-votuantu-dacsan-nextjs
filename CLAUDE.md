@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-"Đặc sản 3 Miền" (internal name TuanTuStore): a **front-end-only** university project, a Vietnamese-specialties shop built with Next.js 16 (App Router), React 19, TypeScript (strict) and Tailwind 3.4. There is **no backend, no database and no real auth**: all data lives in the browser's `localStorage`. Deployed on Vercel from `main`. `README.md` is detailed (pages, storage keys, business rules, credits); read it before changing behaviour.
+"Đặc sản 3 Miền" (internal name TuanTuStore): a **front-end-only** university project, a Vietnamese-specialties shop built with Next.js 16 (App Router), React 19, TypeScript (strict) and Tailwind 3.4. There is **no backend, no database and no real auth**: all data lives in the browser's `localStorage`. Deployed on Vercel from `main`. `README.md` is detailed (pages, storage keys, business rules, brand sources); read it before changing behaviour.
 
 ## Commands
 

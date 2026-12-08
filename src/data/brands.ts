@@ -4,7 +4,7 @@ import type { Brand } from "@/types";
 // còn file này chỉ cho biết thương hiệu đó là gì.
 //
 // Đây là các thương hiệu / nhãn hiệu THẬT, ghi theo thông tin công khai trên báo chí và các trang của cơ quan nhà nước
-// (nguồn ghi trong README.md, mục Credits). Đặc sản 3 Miền là đồ án học tập, không phải đại lý hay nhà phân phối chính thức
+// (nguồn ghi trong README.md, mục Brand sources). Đặc sản 3 Miền là đồ án học tập, không phải đại lý hay nhà phân phối chính thức
 // của các thương hiệu này; giá và quy cách của sản phẩm chỉ là giá trị mẫu.
 // Với các đặc sản Cà Mau, "thương hiệu" là nhãn hiệu tập thể của địa phương (không phải một công ty cụ thể).
 export const brands: Brand[] = [
