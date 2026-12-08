@@ -6,7 +6,7 @@ import CatalogCardSkeleton from "@/components/product/CatalogCardSkeleton";
 import CatalogProductCard from "@/components/product/CatalogProductCard";
 import Icon from "@/components/ui/Icon";
 import Reveal from "@/components/ui/Reveal";
-import { collectionShelf, getBestSellers, type CollectionId } from "@/lib/products";
+import { collectionShelf, getBestSellers, newArrivals, type CollectionId } from "@/lib/products";
 
 const SHOWN = 4;
 const cardSizes = "(min-width: 1280px) 275px, (min-width: 1024px) 22vw, 46vw";
@@ -18,6 +18,7 @@ type ShelfData = ReturnType<typeof useShelves>["first"];
 const texts = {
   "ban-chay": { title: "Bán chạy", link: "Xem tất cả món bán chạy" },
   "qua-bieu": { title: "Quà biếu", link: "Xem tất cả quà biếu" },
+  "hang-moi": { title: "Sản phẩm mới", link: "Xem tất cả" },
   "tru-danh": { title: "Đặc sản trứ danh", link: "Xem tất cả đặc sản trứ danh" },
 } satisfies Partial<Record<CollectionId, ShelfText>>;
 
@@ -26,13 +27,18 @@ export function BestSellerShelf() {
   return <Shelf {...useShelves().first} />;
 }
 
+// Kệ "Sản phẩm mới": đúng các món của bộ sưu tập "Hàng mới về" (kể cả món hết hàng), mới thêm nhất trước.
+export function NewArrivalShelf() {
+  return <Shelf {...useShelves().fresh} />;
+}
+
 // Kệ "Đặc sản trứ danh" (thương hiệu thuộc loại "Chỉ dẫn địa lý"), trên nền xanh lá trà nhạt.
 // Điện thoại: nền tràn ra hai mép màn hình, để thẻ rộng bằng thẻ ở kệ trên (nhãn không đè lên nút trái tim).
 export function FamedShelf() {
   return <Shelf {...useShelves().famed} panel="-mx-4 bg-che-soft px-4 py-6 sm:mx-0 sm:rounded-3xl sm:p-6 lg:p-10" />;
 }
 
-// Món của hai kệ, đúng điều kiện của "Gợi ý nhanh" ở trang Sản phẩm (src/lib/products.ts). Để trang không lặp lại cùng
+// Món của các kệ, đúng điều kiện của "Gợi ý nhanh" ở trang Sản phẩm (src/lib/products.ts). Để trang không lặp lại cùng
 // mấy món, kệ "Quà biếu" và "Đặc sản trứ danh" ưu tiên món chưa bày ở phía trên; kệ "Bán chạy" giữ đúng thứ hạng.
 function useShelves() {
   const { isReady, products, productViews, sold, context, cardProps } = useCardStats();
@@ -47,11 +53,12 @@ function useShelves() {
   const seen = new Set(journey.map((product) => product.id));
   const best = shelf("ban-chay");
   const first = isReady && best.items.length === 0 ? shelf("qua-bieu", seen) : best;
-  first.items.forEach((product) => seen.add(product.id));
-  return { first, famed: shelf("tru-danh", seen) };
+  const fresh = { id: "hang-moi" as const, isReady, cardProps, items: newArrivals(products, context) };
+  [...first.items, ...fresh.items].forEach((product) => seen.add(product.id));
+  return { first, fresh, famed: shelf("tru-danh", seen) };
 }
 
-// Một kệ: tiêu đề, liên kết sang trang Sản phẩm đã chọn đúng bộ sưu tập, và tối đa 4 thẻ. Không có món nào thì ẩn cả khối.
+// Một kệ: tiêu đề, liên kết sang trang Sản phẩm đã chọn đúng bộ sưu tập, và các thẻ (tối đa 4; "Sản phẩm mới" tối đa 6). Không có món nào thì ẩn cả khối.
 function Shelf({ id, isReady, items, cardProps, panel = "" }: ShelfData & { panel?: string }) {
   if (isReady && items.length === 0) return null;
   const text = texts[id];

@@ -175,6 +175,13 @@ export function isNewArrival(product: Product, { badges }: CollectionContext) {
   return badges.get(product.id)?.kind === "new";
 }
 
+// Các món "Hàng mới về" theo thứ tự mới thêm nhất trước (kệ "Sản phẩm mới" ở trang chủ):
+// productBadges gắn nhãn "Mới" theo đúng thứ tự đó, nên chỉ cần xếp theo thứ tự của nhãn.
+export function newArrivals(products: Product[], context: CollectionContext) {
+  const order = [...context.badges.keys()];
+  return products.filter((product) => isNewArrival(product, context)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+}
+
 export const HIGH_RATING_MIN = 4.5; // điểm trung bình từ mức này
 export const HIGH_RATING_MIN_REVIEWS = 3; // và có ít nhất từng này đánh giá
 
