@@ -27,7 +27,7 @@ export function BestSellerShelf() {
   return <Shelf {...useShelves().first} />;
 }
 
-// Kệ "Sản phẩm mới": đúng các món của bộ sưu tập "Hàng mới về" (kể cả món hết hàng), mới thêm nhất trước.
+// Kệ "Sản phẩm mới": các món còn hàng của bộ sưu tập "Hàng mới về", mới thêm nhất trước, tối đa 4.
 export function NewArrivalShelf() {
   return <Shelf {...useShelves().fresh} />;
 }
@@ -53,12 +53,12 @@ function useShelves() {
   const seen = new Set(journey.map((product) => product.id));
   const best = shelf("ban-chay");
   const first = isReady && best.items.length === 0 ? shelf("qua-bieu", seen) : best;
-  const fresh = { id: "hang-moi" as const, isReady, cardProps, items: newArrivals(products, context) };
+  const fresh = { id: "hang-moi" as const, isReady, cardProps, items: newArrivals(products, context).filter((product) => product.stock > 0).slice(0, SHOWN) };
   [...first.items, ...fresh.items].forEach((product) => seen.add(product.id));
   return { first, fresh, famed: shelf("tru-danh", seen) };
 }
 
-// Một kệ: tiêu đề, liên kết sang trang Sản phẩm đã chọn đúng bộ sưu tập, và các thẻ (tối đa 4; "Sản phẩm mới" tối đa 6). Không có món nào thì ẩn cả khối.
+// Một kệ: tiêu đề, liên kết sang trang Sản phẩm đã chọn đúng bộ sưu tập, và tối đa 4 thẻ. Không có món nào thì ẩn cả khối.
 function Shelf({ id, isReady, items, cardProps, panel = "" }: ShelfData & { panel?: string }) {
   if (isReady && items.length === 0) return null;
   const text = texts[id];
