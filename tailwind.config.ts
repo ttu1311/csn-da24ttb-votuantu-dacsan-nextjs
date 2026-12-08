@@ -70,6 +70,11 @@ const config: Config = {
           from: { opacity: "0", transform: "translateY(-4px)" },
           to: { opacity: "1", transform: "translateY(0)" },
         },
+        // Hạt lấp lánh cạnh vòng hạng Kim cương ở header
+        twinkle: {
+          "0%, 100%": { opacity: "0.15", transform: "scale(0.6) rotate(0deg)" },
+          "50%": { opacity: "1", transform: "scale(1) rotate(20deg)" },
+        },
         "cart-pop": {
           "0%, 100%": { transform: "scale(1)" },
           "40%": { transform: "scale(1.35)" },
@@ -101,6 +106,7 @@ const config: Config = {
         "drop-in": "drop-in 0.5s ease-out both",
         "dropdown-in": "dropdown-in 0.15s ease-out both",
         "cart-pop": "cart-pop 0.4s ease-out",
+        twinkle: "twinkle 2.4s ease-in-out infinite",
         "sheet-up": "sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both",
         "fade-in": "fade-in 0.2s ease-out both",
         "sheet-left": "sheet-left 0.28s cubic-bezier(0.22, 1, 0.36, 1) both",

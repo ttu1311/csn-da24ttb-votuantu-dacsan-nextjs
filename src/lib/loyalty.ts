@@ -29,9 +29,11 @@ export function tierFor(total: number): LoyaltyTier | null {
   return loyaltyTiers.findLast((tier) => total >= tier.min) ?? null;
 }
 
-// Tổng tích lũy, hạng hiện tại, hạng kế tiếp (null = đã ở hạng cao nhất) và số tiền còn thiếu để lên hạng đó
+// Tổng tích lũy, hạng hiện tại, hạng kế tiếp (null = đã ở hạng cao nhất), số tiền còn thiếu để lên hạng đó và
+// phần trăm đã đạt của mốc đó (độ dài thanh tiến độ)
 export function loyaltyStatus(orders: Order[], userId: string) {
   const total = loyaltyTotal(orders, userId);
   const next = loyaltyTiers.find((tier) => total < tier.min) ?? null;
-  return { total, tier: tierFor(total), next, remaining: next ? next.min - total : 0 };
+  const percent = next ? Math.floor((total / next.min) * 100) : 100;
+  return { total, tier: tierFor(total), next, remaining: next ? next.min - total : 0, percent };
 }

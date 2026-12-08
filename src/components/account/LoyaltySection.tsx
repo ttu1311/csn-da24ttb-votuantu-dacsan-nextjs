@@ -14,8 +14,7 @@ import { loyaltyStatus, loyaltyTiers } from "@/lib/loyalty";
 // Mọi con số tính từ đơn hàng thật của khách (src/lib/loyalty.ts).
 export default function LoyaltySection({ userId }: { userId: string }) {
   const { orders } = useStore();
-  const { total, tier, next, remaining } = loyaltyStatus(orders, userId);
-  const percent = next ? Math.floor((total / next.min) * 100) : 100;
+  const { total, tier, next, remaining, percent } = loyaltyStatus(orders, userId);
   const earned = loyaltyTiers.filter((item) => total >= item.min);
 
   return (

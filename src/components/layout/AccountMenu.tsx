@@ -5,7 +5,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { accountLinks } from "@/components/account/accountLinks";
 import { useSignOutToHome } from "@/components/auth/RequireLogin";
+import TierAvatar from "@/components/layout/TierAvatar";
 import Icon from "@/components/ui/Icon";
+import { headerTierStyles } from "@/components/ui/tierStyles";
+import { formatVND } from "@/lib/format";
+import type { loyaltyStatus } from "@/lib/loyalty";
 
 // Mỗi dòng cao tối thiểu 44px. Dòng của trang đang mở nổi lên giống mục đang chọn ở menu bên phải trang tài khoản.
 const itemBase = "flex min-h-11 w-full items-center rounded-lg px-3 text-left transition-colors duration-200";
@@ -15,7 +19,10 @@ const itemActive = "bg-primary-soft font-semibold text-primary";
 // Menu tài khoản ở header (chỉ khi ĐÃ đăng nhập): biểu tượng người + tên; BẤM mới xổ xuống 5 trang tài khoản và "Đăng xuất".
 // Mẫu "disclosure": nút có aria-expanded và aria-controls, danh sách là các liên kết bình thường (không role="menu", không aria-haspopup).
 // Đóng khi bấm lại nút, bấm ra ngoài, nhấn Esc (focus về nút), chọn một dòng, hoặc chuyển trang.
-export default function AccountMenu({ name }: { name: string }) {
+// Khách đã có hạng thành viên (loyalty, từ src/lib/loyalty.ts): vòng màu quanh biểu tượng, nhãn tên hạng (từ sm) và đầu menu
+// có ô hạng dẫn tới trang "Khách hàng thân thiết". Chưa có hạng thì không thêm gì.
+export default function AccountMenu({ name, loyalty }: { name: string; loyalty: ReturnType<typeof loyaltyStatus> }) {
+  const { tier, next, remaining, percent } = loyalty;
   const pathname = usePathname();
   const signOutToHome = useSignOutToHome();
   const [open, setOpen] = useState(false);
@@ -54,17 +61,23 @@ export default function AccountMenu({ name }: { name: string }) {
         type="button"
         aria-expanded={open}
         aria-controls="account-menu"
-        aria-label={`Tài khoản của tôi, đang đăng nhập: ${name}`}
+        aria-label={`Tài khoản của tôi, đang đăng nhập: ${name}${tier ? `, hạng ${tier.label}` : ""}`}
         title={name}
         onClick={() => setOpen(!open)}
         className="inline-flex h-11 items-center gap-1.5 rounded-full px-2 text-ink transition-colors duration-200 hover:bg-surface max-[359px]:gap-1 max-[359px]:px-1 sm:gap-2 sm:px-3"
       >
-        <Icon name="user" size={24} />
+        {tier ? <TierAvatar tier={tier.id} /> : <Icon name="user" size={24} />}
         {/* Tên dài thì cắt bớt bằng "…" (tên đầy đủ hiện khi rê chuột). Màn càng hẹp cắt càng ngắn, để header không thêm một hàng
             (dưới 360px còn thu cả khoảng cách quanh nút này, vừa tới màn 320px) */}
         <span aria-hidden="true" className="max-w-[4rem] truncate text-sm font-semibold max-[359px]:max-w-[3rem] min-[390px]:max-w-[6rem] sm:max-w-[9rem] lg:max-w-[11rem]">
           {name}
         </span>
+        {/* Điện thoại không đủ chỗ cho nhãn: chỉ còn vòng màu */}
+        {tier && (
+          <span aria-hidden="true" className={`hidden whitespace-nowrap rounded-full px-2 py-1 text-xs font-bold leading-none sm:inline-block ${headerTierStyles[tier.id].pill}`}>
+            {tier.label}
+          </span>
+        )}
         <Icon name="chevron-down" size={16} className={`shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
 
@@ -77,6 +90,30 @@ export default function AccountMenu({ name }: { name: string }) {
           <p title={name} className="truncate border-b border-line px-3 pb-2.5 pt-1.5 font-semibold text-ink">
             {name}
           </p>
+          {tier && (
+            <Link
+              href="/tai-khoan/khach-hang-than-thiet"
+              onClick={() => setOpen(false)}
+              className="mt-2 block rounded-lg bg-surface px-3 py-2.5 transition-colors duration-200 hover:bg-primary-soft"
+            >
+              <span className="flex items-center justify-between gap-2">
+                <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold leading-none ${headerTierStyles[tier.id].pill}`}>
+                  Hạng {tier.label}
+                </span>
+                <Icon name="chevron-right" size={16} className="shrink-0 text-ink-muted" />
+              </span>
+              {next && (
+                <>
+                  <span aria-hidden="true" className="mt-2.5 block h-1.5 overflow-hidden rounded-full bg-line">
+                    <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+                  </span>
+                  <span className="mt-1.5 block text-sm text-ink-muted">
+                    Còn <span className="whitespace-nowrap font-semibold text-ink">{formatVND(remaining)}</span> lên {next.label}
+                  </span>
+                </>
+              )}
+            </Link>
+          )}
           <ul className="mt-2">
             {accountLinks.map((link) => {
               const isActive = link.href === pathname;
