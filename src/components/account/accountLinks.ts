@@ -10,6 +10,6 @@ export const accountLinks: readonly AccountLink[] = [
   { href: "/tai-khoan", label: "Thông tin cá nhân" },
   { href: "/tai-khoan/lich-su-mua-hang", label: "Lịch sử mua hàng" },
   { href: "/tai-khoan/yeu-thich", label: "Sản phẩm yêu thích" },
-  { href: "/tai-khoan/ho-chieu", label: "Hành trình đặc sản" },
+  { href: "/tai-khoan/khach-hang-than-thiet", label: "Khách hàng thân thiết" },
   { href: "/tai-khoan/doi-mat-khau", label: "Đổi mật khẩu", narrow: true },
 ];

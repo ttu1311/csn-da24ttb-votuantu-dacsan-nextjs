@@ -5,7 +5,6 @@ import { actionDanger, actionEdit, table, tableWrap, td, th } from "@/components
 import { btnBase, btnPrimary } from "@/components/ui/buttons";
 import { useStore } from "@/context/StoreContext";
 import {
-  PASSPORT_COUPON,
   WELCOME_COUPON,
   couponKindLabels,
   describeCoupon,
@@ -17,6 +16,7 @@ import {
 } from "@/lib/coupons";
 import { FREE_SHIPPING_MIN } from "@/lib/cart";
 import { formatVND } from "@/lib/format";
+import { loyaltyTiers } from "@/lib/loyalty";
 import type { CouponKind } from "@/types";
 
 const fieldStyle =
@@ -179,22 +179,21 @@ export default function AdminCoupons() {
             </tr>
           </thead>
           <tbody>
-            {/* Mã hệ thống (hành trình, CHAOBAN): cố định trong code, chỉ để Admin thấy đủ các mã khách có thể nhập */}
-            <tr className="group">
-              <td className={`${td} font-semibold`}>
-                {PASSPORT_COUPON.code}
-                <span className="block text-xs font-normal text-ink-muted">Tên cũ: {PASSPORT_COUPON.oldCode}</span>
-              </td>
-              <td className={offerCell}>
-                {describeCoupon({ kind: "PERCENT", value: PASSPORT_COUPON.percent, maxDiscount: PASSPORT_COUPON.maxDiscount })}
-              </td>
-              <td className={conditionCell}>Đủ {PASSPORT_COUPON.stampsNeeded} dấu Hành trình đặc sản</td>
-              <td className={`${td} whitespace-nowrap tabular-nums`}>{ordersUsingCode(orders, PASSPORT_COUPON.code).length}</td>
-              <td className={td}>
-                <span className="text-sm text-ink-muted">Luôn bật</span>
-              </td>
-              <td className={`${td} text-sm text-ink-muted`}>Mã hệ thống</td>
-            </tr>
+            {/* Mã hệ thống (tặng theo hạng, CHAOBAN): cố định trong code, chỉ để Admin thấy đủ các mã khách có thể nhập */}
+            {loyaltyTiers.map((tier) => (
+              <tr key={tier.code} className="group">
+                <td className={`${td} font-semibold`}>{tier.code}</td>
+                <td className={offerCell}>{describeCoupon(tier.offer)}</td>
+                <td className={conditionCell}>
+                  Hạng {tier.label}: tổng mua từ {formatVND(tier.min)}
+                </td>
+                <td className={`${td} whitespace-nowrap tabular-nums`}>{ordersUsingCode(orders, tier.code).length}</td>
+                <td className={td}>
+                  <span className="text-sm text-ink-muted">Luôn bật</span>
+                </td>
+                <td className={`${td} text-sm text-ink-muted`}>Mã hệ thống</td>
+              </tr>
+            ))}
             <tr className="group">
               <td className={`${td} font-semibold`}>{WELCOME_COUPON.code}</td>
               <td className={offerCell}>{describeCoupon({ kind: "AMOUNT", value: WELCOME_COUPON.amount })}</td>

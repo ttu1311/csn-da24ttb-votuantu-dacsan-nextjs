@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 // và KHÔNG đặt key theo từ khóa: tìm từ khóa mới ở header không làm mất các bộ lọc đang chọn.
 // Địa chỉ: ?q=<từ khóa> (ô tìm kiếm ở header), ?bo-suu-tap=ban-chay|hang-moi|danh-gia-cao|qua-bieu|an-vat|tru-danh ("Gợi ý nhanh"),
 // ?region=bac (lặp được: liên kết miền ở trang chủ, nút miền trong bộ lọc),
-// ?province=Cà Mau (lặp được: hành trình đặc sản), ?sort=price-asc|price-desc,
+// ?province=Cà Mau (lặp được), ?sort=price-asc|price-desc,
 // ?price=under-100|100-300|over-300 (mức gợi ý) | min:max (tự nhập, đồng; xem src/lib/priceFilter.ts; link cũ 100-200 và over-200 vẫn dùng được).
 export default function ProductListingPage() {
   return (

@@ -11,17 +11,18 @@ import { useStore } from "@/context/StoreContext";
 import FreeShippingProgress from "@/components/cart/FreeShippingProgress";
 import { calculateTotals, getCartLines, selectedLines, type CartLine } from "@/lib/cart";
 import {
-  PASSPORT_COUPON,
   WELCOME_COUPON,
   applyCodes,
   codeExists,
   codeProblem,
   codeSlot,
   describeCode,
+  describeCoupon,
   normalizeCouponCode,
   type AppliedCodes,
 } from "@/lib/coupons";
 import { formatVND } from "@/lib/format";
+import { loyaltyTiers } from "@/lib/loyalty";
 import { emptyAddress, formatAddress, validateAddress } from "@/lib/address";
 import {
   MAX_LENGTH,
@@ -68,7 +69,7 @@ function hasDeliveryProfile(user: User): user is User & { address: SavedAddress 
 // Khách chọn "Mua cho bản thân" (dùng địa chỉ mặc định trong tài khoản, không nhập lại)
 // hoặc "Mua tặng người thân" (nhập người nhận).
 function CheckoutForm({ lines, leftInCart, user, onPlaced }: CheckoutFormProps) {
-  const { placeOrder, updateProfile, products, orders, coupons } = useStore();
+  const { placeOrder, updateProfile, orders, coupons } = useStore();
   const [recipient, setRecipient] = useState<Recipient>("self");
   // Mỗi lựa chọn giữ form riêng, nên chuyển qua lại không làm mất chữ đã gõ
   const [forms, setForms] = useState<Record<Recipient, CheckoutFields>>({
@@ -101,7 +102,7 @@ function CheckoutForm({ lines, leftInCart, user, onPlaced }: CheckoutFormProps) 
 
   // Giá lấy từ danh sách sản phẩm hiện tại trong localStorage
   const lineTotal = lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0);
-  const couponContext = { user, products, orders, coupons, subtotal: lineTotal };
+  const couponContext = { user, orders, coupons, subtotal: lineTotal };
   // Mã đã áp dụng mà nay không còn hợp lệ (ví dụ Admin vừa tắt mã ở tab khác): tính như chưa có mã và nói rõ ở ô mã
   const priced = applyCodes(codes, couponContext);
   const { subtotal, shippingFee, discount, total } = priced.ok ? priced.totals : calculateTotals(lineTotal);
@@ -109,6 +110,8 @@ function CheckoutForm({ lines, leftInCart, user, onPlaced }: CheckoutFormProps) 
   const codeError = couponError || (priced.ok ? "" : priced.message);
   // Gợi ý mã CHAOBAN: khách đủ điều kiện (đơn đầu tiên) và chưa có mã giảm giá nào
   const suggestWelcome = !codes.coupon && codeProblem(WELCOME_COUPON.code, couponContext) === null;
+  // Mã tặng theo hạng mà khách đã nhận và chưa dùng: hiện sẵn để bấm "Áp dụng" khi chưa có mã giảm giá nào
+  const giftCodes = codes.coupon ? [] : loyaltyTiers.filter((tier) => codeProblem(tier.code, couponContext) === null);
 
   function applyCoupon() {
     const code = normalizeCouponCode(couponText);
@@ -138,8 +141,8 @@ function CheckoutForm({ lines, leftInCart, user, onPlaced }: CheckoutFormProps) 
   }
 
   // Nút "Áp dụng" ở dòng gợi ý biến mất sau khi bấm: chuyển focus về ô nhập mã để không bị mất
-  function applyWelcome() {
-    applyCode(WELCOME_COUPON.code);
+  function applySuggested(code: string) {
+    applyCode(code);
     document.getElementById("coupon")?.focus();
   }
 
@@ -311,11 +314,22 @@ function CheckoutForm({ lines, leftInCart, user, onPlaced }: CheckoutFormProps) 
                     Đơn đầu tiên của bạn? Dùng mã <span className="font-semibold">{WELCOME_COUPON.code}</span> giảm{" "}
                     {formatVND(WELCOME_COUPON.amount)}
                   </p>
-                  <button type="button" onClick={applyWelcome} aria-label={`Áp dụng mã ${WELCOME_COUPON.code}`} className="min-h-11 text-sm font-medium text-primary underline underline-offset-4">
+                  <button type="button" onClick={() => applySuggested(WELCOME_COUPON.code)} aria-label={`Áp dụng mã ${WELCOME_COUPON.code}`} className="min-h-11 text-sm font-medium text-primary underline underline-offset-4">
                     Áp dụng
                   </button>
                 </div>
               )}
+              {giftCodes.map((tier) => (
+                <div key={tier.code} className="mb-2 flex flex-wrap items-center justify-between gap-x-3 rounded-lg bg-gold-soft px-4 py-1">
+                  <p className="py-1 text-sm text-gold-ink">
+                    Quà hạng {tier.label}: <span className="font-semibold">{tier.code}</span>
+                    <span className="block">{describeCoupon(tier.offer)}</span>
+                  </p>
+                  <button type="button" onClick={() => applySuggested(tier.code)} aria-label={`Áp dụng mã ${tier.code}`} className="min-h-11 text-sm font-medium text-primary underline underline-offset-4">
+                    Áp dụng
+                  </button>
+                </div>
+              ))}
               <div className="flex gap-2">
                 <input
                   id="coupon"
@@ -348,11 +362,11 @@ function CheckoutForm({ lines, leftInCart, user, onPlaced }: CheckoutFormProps) 
                 </p>
               ) : (
                 <p id="coupon-hint" className="mt-1.5 text-sm text-ink-muted">
-                  Mỗi đơn dùng được một mã giảm giá và một mã miễn phí vận chuyển. Đóng đủ {PASSPORT_COUPON.stampsNeeded} dấu trong{" "}
-                  <Link href="/tai-khoan/ho-chieu" className="font-medium text-primary underline underline-offset-4">
-                    Hành trình đặc sản
-                  </Link>{" "}
-                  để nhận mã giảm {PASSPORT_COUPON.percent}%.
+                  Mỗi đơn dùng được một mã giảm giá và một mã miễn phí vận chuyển. Xem mã tặng theo hạng ở{" "}
+                  <Link href="/tai-khoan/khach-hang-than-thiet" className="font-medium text-primary underline underline-offset-4">
+                    Khách hàng thân thiết
+                  </Link>
+                  .
                 </p>
               )}
             </div>

@@ -506,7 +506,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }));
     const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
     // Mã giảm giá được kiểm tra lại ở đây (không chỉ ở giao diện): mã còn dùng được, đủ điều kiện, khách chưa dùng
-    const priced = applyCodes(codes, { user: currentUser, products, orders, coupons, subtotal });
+    const priced = applyCodes(codes, { user: currentUser, orders, coupons, subtotal });
     if (!priced.ok) return { ok: false, message: priced.message };
     const { totals } = priced;
 

@@ -1,5 +1,6 @@
 import { FREE_SHIPPING_MIN, SHIPPING_FEE } from "@/lib/cart";
-import { PASSPORT_COUPON, WELCOME_COUPON } from "@/lib/coupons";
+import { WELCOME_COUPON, describeCoupon } from "@/lib/coupons";
+import { loyaltyTiers } from "@/lib/loyalty";
 import { formatVND } from "@/lib/format";
 import { orderStatuses, orderStatusLabels } from "@/lib/orders";
 import { storeContact } from "@/data/contact";
@@ -107,7 +108,7 @@ export const infoPages: InfoPage[] = [
       },
       {
         question: "Làm sao để có mã giảm giá?",
-        answer: `Mỗi tỉnh bạn đã nhận được đặc sản được đóng một con dấu trong “Hành trình đặc sản” (trang Tài khoản). Đóng đủ ${PASSPORT_COUPON.stampsNeeded} dấu, bạn nhận mã ${PASSPORT_COUPON.code}: giảm ${PASSPORT_COUPON.percent}% tạm tính, tối đa ${formatVND(PASSPORT_COUPON.maxDiscount)}, dùng một lần. Nhập mã ở ô “Mã giảm giá” khi thanh toán.`,
+        answer: `Cửa hàng có chương trình “Khách hàng thân thiết” (trang Tài khoản). Tổng tiền bạn đã trả cho các đơn hoàn thành, kể cả phí vận chuyển, đạt mốc nào thì bạn nhận mã của hạng đó: ${loyaltyTiers.map((tier) => `hạng ${tier.label} từ ${formatVND(tier.min)}, mã ${tier.code} (${describeCoupon(tier.offer).toLowerCase()})`).join("; ")}. Mỗi mã dùng một lần; khi thanh toán, bấm “Áp dụng” ở dòng gợi ý hoặc tự nhập mã.`,
       },
       {
         question: "Tôi dùng được mấy mã giảm giá cho một đơn?",

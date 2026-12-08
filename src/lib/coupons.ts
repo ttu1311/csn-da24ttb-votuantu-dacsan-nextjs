@@ -1,25 +1,17 @@
 // Mã giảm giá. Có hai nguồn:
 // - Mã hệ thống (cố định trong code, không nằm trong danh sách mã của Admin):
-//   + PASSPORT_COUPON: khách đã đóng đủ PASSPORT_COUPON.stampsNeeded dấu trong "Hành trình đặc sản".
+//   + Mã tặng theo hạng thành viên (HANGBAC, HANGVANG, HANGKIMCUONG, xem src/lib/loyalty.ts): chỉ khách đã đạt hạng đó.
 //   + WELCOME_COUPON (CHAOBAN): đơn đầu tiên của tài khoản (chưa có đơn nào không bị hủy).
 // - Mã do chủ cửa hàng tạo ở /admin/ma-giam-gia (Coupon, lưu trong localStorage): giảm %, giảm số tiền, hoặc miễn phí vận chuyển.
 // Quy tắc chung:
 // - Phải đăng nhập; mỗi khách dùng mỗi mã một lần. Đơn đã hủy không tính, nên hủy đơn thì dùng lại được.
-// - Mỗi đơn tối đa MỘT mã giảm giá (mã hành trình và CHAOBAN cũng là mã giảm giá) và MỘT mã miễn phí vận chuyển.
+// - Mỗi đơn tối đa MỘT mã giảm giá (mã tặng theo hạng và CHAOBAN cũng là mã giảm giá) và MỘT mã miễn phí vận chuyển.
 // - Không có mã giảm giá thì đơn không được giảm. Số tiền giảm không bao giờ quá tạm tính.
 // Trang thanh toán và placeOrder (StoreContext) đều tính qua applyCodes, nên hai nơi luôn ra cùng một con số.
 import { FREE_SHIPPING_MIN, calculateTotals, shippingFeeFor } from "@/lib/cart";
 import { formatVND } from "@/lib/format";
-import { buildPassport } from "@/lib/passport";
-import type { Coupon, CouponKind, Order, Product, User } from "@/types";
-
-export const PASSPORT_COUPON = {
-  code: "HANHTRINH50",
-  oldCode: "HOCHIEU50", // tên cũ của CÙNG mã này: đơn cũ còn lưu tên này, khách gõ tên này vẫn được nhận
-  percent: 50,
-  maxDiscount: 200000, // giảm tối đa (VND) mỗi đơn
-  stampsNeeded: 7,
-} as const;
+import { loyaltyTiers, loyaltyTotal } from "@/lib/loyalty";
+import type { Coupon, CouponKind, Order, User } from "@/types";
 
 // Mã chào mừng: giảm cố định cho đơn đầu tiên của mỗi tài khoản
 export const WELCOME_COUPON = {
@@ -27,15 +19,15 @@ export const WELCOME_COUPON = {
   amount: 20000, // VND
 } as const;
 
-// Tên cũ HOCHIEU50 -> HANHTRINH50; mã khác giữ nguyên
-function canonicalCode(code: string | undefined) {
-  return code === PASSPORT_COUPON.oldCode ? PASSPORT_COUPON.code : code;
-}
+// Mã đã ngừng (tính năng "Hành trình đặc sản"): không dùng được nữa, đơn cũ vẫn giữ tên mã. Tên vẫn bị khóa để Admin
+// không tạo lại, nếu không đơn cũ sẽ bị tính là đã dùng mã mới.
+const RETIRED_CODES = ["HANHTRINH50", "HOCHIEU50"];
 
-// Mã hệ thống (kể cả tên cũ): Admin không tạo được mã trùng tên
+const tierByCode = (code: string) => loyaltyTiers.find((tier) => tier.code === code);
+
+// Mã hệ thống (kể cả mã đã ngừng): Admin không tạo được mã trùng tên
 export function isSystemCode(code: string) {
-  const canonical = canonicalCode(code);
-  return canonical === PASSPORT_COUPON.code || canonical === WELCOME_COUPON.code;
+  return code === WELCOME_COUPON.code || Boolean(tierByCode(code)) || RETIRED_CODES.includes(code);
 }
 
 // Khách chưa có đơn nào không bị hủy, tức đơn sắp đặt là đơn đầu tiên (đơn đầu bị hủy thì vẫn tính là chưa có)
@@ -49,23 +41,14 @@ export const couponKindLabels: Record<CouponKind, string> = {
   FREE_SHIPPING: "Miễn phí vận chuyển",
 };
 
-// "tet 2027 " -> "TET2027"; "hochieu50" -> "HANHTRINH50" (tên cũ), nên đơn mới luôn lưu tên mới
+// "tet 2027 " -> "TET2027"
 export function normalizeCouponCode(text: string) {
-  return canonicalCode(text.replace(/\s+/g, "").toUpperCase()) as string;
+  return text.replace(/\s+/g, "").toUpperCase();
 }
 
-// Số dấu khách đã đóng (tỉnh đã nhận hàng) và tổng số tỉnh trong hành trình
-export function passportProgress(products: Product[], orders: Order[], userId: string) {
-  const stamps = buildPassport(products, orders, userId);
-  return { stamped: stamps.filter((stamp) => stamp.state === "stamped").length, total: stamps.length };
-}
-
-// Các đơn (chưa hủy) đã dùng mã này; đơn cũ lưu HOCHIEU50 cũng tính là đã dùng HANHTRINH50
+// Các đơn (chưa hủy) đã dùng mã này
 export function ordersUsingCode(orders: Order[], code: string) {
-  const target = canonicalCode(code);
-  return orders.filter(
-    (order) => order.status !== "CANCELLED" && (canonicalCode(order.coupon) === target || canonicalCode(order.shippingCoupon) === target)
-  );
+  return orders.filter((order) => order.status !== "CANCELLED" && (order.coupon === code || order.shippingCoupon === code));
 }
 
 // Đơn mà khách này đã dùng mã (nếu có)
@@ -80,30 +63,29 @@ export function describeCoupon(coupon: Pick<Coupon, "kind" | "value" | "maxDisco
   return `Giảm ${coupon.value}%` + (coupon.maxDiscount ? `, tối đa ${formatVND(coupon.maxDiscount)}` : "");
 }
 
-// Một mã khách có thể nhập: mã hệ thống (hành trình, CHAOBAN), hoặc mã của chủ cửa hàng
+// Một mã khách có thể nhập: mã hệ thống (tặng theo hạng, CHAOBAN), hoặc mã của chủ cửa hàng
 function findCode(code: string, coupons: Coupon[]): Coupon | undefined {
-  if (canonicalCode(code) === PASSPORT_COUPON.code) {
-    return { code, kind: "PERCENT", value: PASSPORT_COUPON.percent, maxDiscount: PASSPORT_COUPON.maxDiscount, active: true, createdAt: "" };
-  }
+  const tier = tierByCode(code);
+  if (tier) return { code, ...tier.offer, active: true, createdAt: "" };
   if (code === WELCOME_COUPON.code) {
     return { code, kind: "AMOUNT", value: WELCOME_COUPON.amount, active: true, createdAt: "" };
   }
   return coupons.find((coupon) => coupon.code === code);
 }
 
-export type CouponContext = { user: User | null; products: Product[]; orders: Order[]; coupons: Coupon[]; subtotal: number };
+export type CouponContext = { user: User | null; orders: Order[]; coupons: Coupon[]; subtotal: number };
 
 // Lý do mã không dùng được cho đơn này (câu hiện cho khách), hoặc null nếu dùng được
-export function codeProblem(code: string, { user, products, orders, coupons, subtotal }: CouponContext): string | null {
+export function codeProblem(code: string, { user, orders, coupons, subtotal }: CouponContext): string | null {
   const coupon = findCode(code, coupons);
   if (!coupon) return "Mã giảm giá không đúng.";
   if (!coupon.active) return "Mã này hiện đã ngừng áp dụng.";
   if (!user) return "Vui lòng đăng nhập để dùng mã giảm giá.";
-  if (canonicalCode(code) === PASSPORT_COUPON.code) {
-    const { stamped } = passportProgress(products, orders, user.id);
-    const needed = PASSPORT_COUPON.stampsNeeded;
-    if (stamped < needed) {
-      return `Bạn mới đi qua ${stamped}/${needed} tỉnh, thành. Đi đủ ${needed} để nhận mã ${PASSPORT_COUPON.code}.`;
+  const tier = tierByCode(code);
+  if (tier) {
+    const total = loyaltyTotal(orders, user.id);
+    if (total < tier.min) {
+      return `Mã ${code} dành cho khách hạng ${tier.label}. Bạn cần mua thêm ${formatVND(tier.min - total)} (tính trên đơn đã hoàn thành).`;
     }
   }
   if (code === WELCOME_COUPON.code && !isFirstOrder(orders, user.id)) {
@@ -216,8 +198,9 @@ export function validateCouponForm(
   const code = normalizeCouponCode(values.code);
   if (!code) errors.code = "Vui lòng nhập mã";
   else if (!/^[A-Z0-9]{3,20}$/.test(code)) errors.code = "Mã gồm 3–20 chữ cái không dấu hoặc chữ số";
-  else if (code === PASSPORT_COUPON.code) errors.code = "Mã này dành riêng cho Hành trình đặc sản";
   else if (code === WELCOME_COUPON.code) errors.code = "Mã này là mã hệ thống cho đơn đầu tiên, không tạo trùng được";
+  else if (tierByCode(code)) errors.code = "Mã này là mã tặng theo hạng thành viên, không tạo trùng được";
+  else if (RETIRED_CODES.includes(code)) errors.code = "Mã này đã ngừng dùng, không tạo lại được";
   else if (existing.some((coupon) => coupon.code === code)) errors.code = "Mã này đã có";
 
   const value = values.kind === "PERCENT" ? parseWhole(values.value) : parseNumber(values.value);

@@ -34,8 +34,12 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   // Trang /lien-he (form "Yêu cầu gọi lại") đã bỏ: link cũ và bookmark đi tới phần liên hệ ở footer (id="lien-he"), không ra 404.
   // Tạm thời (307), không phải vĩnh viễn, để trình duyệt không nhớ mãi chuyển hướng này.
+  // "Hành trình đặc sản" đã được thay bằng "Khách hàng thân thiết": link và bookmark cũ đi sang trang mới.
   async redirects() {
-    return [{ source: "/lien-he", destination: "/#lien-he", permanent: false }];
+    return [
+      { source: "/lien-he", destination: "/#lien-he", permanent: false },
+      { source: "/tai-khoan/ho-chieu", destination: "/tai-khoan/khach-hang-than-thiet", permanent: false },
+    ];
   },
 };
 

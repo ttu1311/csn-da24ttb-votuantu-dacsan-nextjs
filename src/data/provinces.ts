@@ -49,7 +49,7 @@ export const provincesByRegion: Record<Region, string[]> = {
   nam: ["Đồng Nai", "Hồ Chí Minh", "Tây Ninh", "Đồng Tháp", "Vĩnh Long", "Cần Thơ", "An Giang", "Cà Mau"],
 };
 
-// Tên ngắn trong ô nhỏ: lưới tỉnh ở trang Thống kê và con dấu của Hành trình đặc sản (chỉ khi tên đầy đủ quá dài)
+// Tên ngắn trong ô nhỏ: lưới tỉnh ở trang Thống kê (chỉ khi tên đầy đủ quá dài)
 export function shortProvinceName(name: string) {
   return name === "Hồ Chí Minh" ? "TP.HCM" : name;
 }

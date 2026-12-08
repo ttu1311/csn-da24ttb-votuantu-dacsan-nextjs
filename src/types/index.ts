@@ -114,7 +114,7 @@ export interface Order {
   subtotal: number;
   shippingFee: number;
   discount: number;
-  coupon?: string; // mã giảm giá đã dùng (ví dụ "HANHTRINH50", "CHAOBAN"; đơn cũ có thể lưu tên cũ "HOCHIEU50", xem src/lib/coupons.ts); không có = không dùng mã (đơn cũ: giảm cố định 20.000₫)
+  coupon?: string; // mã giảm giá đã dùng (ví dụ "HANGBAC", "CHAOBAN"; đơn cũ có thể lưu mã đã ngừng "HANHTRINH50" / "HOCHIEU50", xem src/lib/coupons.ts); không có = không dùng mã (đơn cũ: giảm cố định 20.000₫)
   shippingCoupon?: string; // mã miễn phí vận chuyển đã dùng (khi đó shippingFee = 0)
   total: number;
   // Có = khách chọn gói quà (miễn phí) khi thanh toán; `message` là lời nhắn in trên thiệp ("" = thiệp trống).
@@ -123,7 +123,7 @@ export interface Order {
   createdAt: string; // ngày ISO
 }
 
-// Mã giảm giá do chủ cửa hàng tạo ở /admin/ma-giam-gia (mã hành trình HANHTRINH50, tên cũ HOCHIEU50, thì cố định, không nằm ở đây).
+// Mã giảm giá do chủ cửa hàng tạo ở /admin/ma-giam-gia (mã hệ thống CHAOBAN và mã tặng theo hạng thì cố định trong code, không nằm ở đây).
 // PERCENT: giảm value% tạm tính; AMOUNT: giảm value đồng; FREE_SHIPPING: miễn phí vận chuyển (value = 0).
 export type CouponKind = "PERCENT" | "AMOUNT" | "FREE_SHIPPING";
 

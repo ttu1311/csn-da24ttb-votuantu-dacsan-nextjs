@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const oldTabs: Record<string, string> = {
   orders: "/tai-khoan/lich-su-mua-hang",
   wishlist: "/tai-khoan/yeu-thich",
-  passport: "/tai-khoan/ho-chieu",
+  passport: "/tai-khoan/khach-hang-than-thiet",
 };
 
 type ProfilePageProps = {
