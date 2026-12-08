@@ -33,7 +33,7 @@ export default function AdminUserRow({ user, orders, spent, rank }: { user: User
           </span>
         )}
         {tier && (
-          <span className={`ml-2 inline-block whitespace-nowrap rounded-full px-2 py-0.5 align-middle text-xs font-semibold ${tierStyles[tier.id]}`}>
+          <span className={`ml-2 inline-block whitespace-nowrap rounded-full px-2 py-0.5 align-middle text-xs font-semibold ${tierStyles[tier.id].fill}`}>
             Hạng {tier.label}
           </span>
         )}

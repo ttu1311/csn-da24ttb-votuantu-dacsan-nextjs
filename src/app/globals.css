@@ -25,6 +25,20 @@
     --c-gold-soft: 255 244 220; /* #FFF4DC */
     --c-gold-light: 226 182 92; /* #E2B65C */
     --c-sale: 190 18 60; /* #BE123C — giảm giá, lỗi: đỏ hồng, lệch hẳn sắc với nút (6,3:1) */
+
+    /* Hạng "Khách hàng thân thiết": MỘT bộ màu dùng chung cho header, trang tài khoản và Admin (src/components/ui/tierStyles.ts).
+       -fill: nền nhãn; -ink: chữ trên nền đó, đạt 4,5:1 ở cả hai đầu dải màu; -ring: vòng quanh biểu tượng ở header. */
+    --tier-silver-fill: linear-gradient(to bottom right, #f1f3f5, #d5dae1);
+    --c-tier-silver-ink: 55 65 81; /* #374151 (ít nhất 7,3:1) */
+    --tier-silver-ring: linear-gradient(135deg, #e5e7eb, #7c8798 35%, #f3f4f6 55%, #8b95a5);
+    --tier-gold-fill: linear-gradient(to bottom right, #fff1c2, #f5d061);
+    --c-tier-gold-ink: 92 61 0; /* #5C3D00 (ít nhất 6,6:1) */
+    --tier-gold-ring: linear-gradient(135deg, #ffe58a, #b8860b 35%, #fff1b0 55%, #c79212);
+    --tier-diamond-fill: linear-gradient(to bottom right, #1d4ed8, #6d28d9);
+    --c-tier-diamond-ink: 255 255 255; /* chữ trắng (ít nhất 6,7:1) */
+    --tier-diamond-ring: linear-gradient(135deg, #38bdf8, #2563eb 35%, #a855f7 70%, #6d28d9);
+    --c-tier-spark-violet: 124 58 237; /* #7C3AED — hạt lấp lánh của Kim cương */
+    --c-tier-spark-sky: 2 132 199; /* #0284C7 */
   }
 
   html {

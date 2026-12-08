@@ -7,7 +7,7 @@ import { accountLinks } from "@/components/account/accountLinks";
 import { useSignOutToHome } from "@/components/auth/RequireLogin";
 import TierAvatar from "@/components/layout/TierAvatar";
 import Icon from "@/components/ui/Icon";
-import { headerTierStyles } from "@/components/ui/tierStyles";
+import { tierStyles } from "@/components/ui/tierStyles";
 import { formatVND } from "@/lib/format";
 import type { loyaltyStatus } from "@/lib/loyalty";
 
@@ -74,7 +74,7 @@ export default function AccountMenu({ name, loyalty }: { name: string; loyalty: 
         </span>
         {/* Điện thoại không đủ chỗ cho nhãn: chỉ còn vòng màu */}
         {tier && (
-          <span aria-hidden="true" className={`hidden whitespace-nowrap rounded-full px-2 py-1 text-xs font-bold leading-none sm:inline-block ${headerTierStyles[tier.id].pill}`}>
+          <span aria-hidden="true" className={`hidden whitespace-nowrap rounded-full px-2 py-1 text-xs font-bold leading-none sm:inline-block ${tierStyles[tier.id].fill}`}>
             {tier.label}
           </span>
         )}
@@ -97,7 +97,7 @@ export default function AccountMenu({ name, loyalty }: { name: string; loyalty: 
               className="mt-2 block rounded-lg bg-surface px-3 py-2.5 transition-colors duration-200 hover:bg-primary-soft"
             >
               <span className="flex items-center justify-between gap-2">
-                <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold leading-none ${headerTierStyles[tier.id].pill}`}>
+                <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold leading-none ${tierStyles[tier.id].fill}`}>
                   Hạng {tier.label}
                 </span>
                 <Icon name="chevron-right" size={16} className="shrink-0 text-ink-muted" />

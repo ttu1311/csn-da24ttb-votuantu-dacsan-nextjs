@@ -22,6 +22,22 @@ const config: Config = {
         brown: { DEFAULT: "rgb(var(--c-brown) / <alpha-value>)", soft: "rgb(var(--c-brown-soft) / <alpha-value>)" },
         gold: { DEFAULT: "rgb(var(--c-gold) / <alpha-value>)", ink: "rgb(var(--c-gold-ink) / <alpha-value>)", soft: "rgb(var(--c-gold-soft) / <alpha-value>)", light: "rgb(var(--c-gold-light) / <alpha-value>)" },
         sale: "rgb(var(--c-sale) / <alpha-value>)",
+        tier: {
+          "silver-ink": "rgb(var(--c-tier-silver-ink) / <alpha-value>)",
+          "gold-ink": "rgb(var(--c-tier-gold-ink) / <alpha-value>)",
+          "diamond-ink": "rgb(var(--c-tier-diamond-ink) / <alpha-value>)",
+          "spark-violet": "rgb(var(--c-tier-spark-violet) / <alpha-value>)",
+          "spark-sky": "rgb(var(--c-tier-spark-sky) / <alpha-value>)",
+        },
+      },
+      // Dải màu của hạng thành viên (mã màu ở globals.css)
+      backgroundImage: {
+        "tier-silver": "var(--tier-silver-fill)",
+        "tier-silver-ring": "var(--tier-silver-ring)",
+        "tier-gold": "var(--tier-gold-fill)",
+        "tier-gold-ring": "var(--tier-gold-ring)",
+        "tier-diamond": "var(--tier-diamond-fill)",
+        "tier-diamond-ring": "var(--tier-diamond-ring)",
       },
       fontFamily: {
         // Cả website dùng Arial (font có sẵn trong máy, không tải font web). `display` (tiêu đề) và `sans` (chữ thường)

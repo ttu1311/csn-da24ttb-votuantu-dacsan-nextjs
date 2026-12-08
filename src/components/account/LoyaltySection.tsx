@@ -23,7 +23,7 @@ export default function LoyaltySection({ userId }: { userId: string }) {
       <AccountCard>
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
           <div className="flex items-center gap-4">
-            <span className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full ${tier ? tierStyles[tier.id] : "bg-surface text-ink-muted"}`}>
+            <span className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full ${tier ? tierStyles[tier.id].fill : "bg-surface text-ink-muted"}`}>
               <Icon name="award" size={30} />
             </span>
             <p>
@@ -66,7 +66,7 @@ export default function LoyaltySection({ userId }: { userId: string }) {
           return (
             <li key={item.id} className={`flex flex-col rounded-xl border-2 bg-white p-5 ${current ? "border-primary shadow-card" : "border-line"}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold ${tierStyles[item.id]}`}>
+                <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold ${tierStyles[item.id].fill}`}>
                   <Icon name="award" size={16} />
                   {item.label}
                 </span>
