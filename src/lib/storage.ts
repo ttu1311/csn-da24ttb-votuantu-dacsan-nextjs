@@ -21,6 +21,7 @@ export const STORAGE_KEYS = {
   coupons: "tuantustore-coupons", // mã giảm giá chủ cửa hàng tạo ở /admin/ma-giam-gia
   recentSearches: "tuantustore-recent-searches", // tối đa 5 từ khóa vừa tìm ở ô tìm kiếm trên header, mới nhất đứng đầu (src/lib/search.ts)
   migrations: "tuantustore-migrations", // id các bước dọn dữ liệu MỘT LẦN đã chạy trên trình duyệt này (xem runMigrations)
+  snow: "tuantustore-snow", // false = khách đã tắt tuyết rơi của giao diện Giáng sinh (chưa có khóa = bật)
 } as const;
 
 // Các nhóm sản phẩm được thêm vào dữ liệu mẫu SAU phiên bản đầu tiên của website.
@@ -352,6 +353,7 @@ type StoredData = {
   productViews: Record<string, number>;
   wishlists: Record<string, string[]>;
   currentUserId: string | null;
+  snowEnabled: boolean;
 };
 
 // Đọc mọi thứ website cần từ storage
@@ -367,6 +369,7 @@ export function loadStoredData(): StoredData {
     productViews: readViews(),
     wishlists: readWishlists(),
     currentUserId: readCurrentUserId(),
+    snowEnabled: readJSON<boolean>(STORAGE_KEYS.snow) !== false,
   };
 }
 

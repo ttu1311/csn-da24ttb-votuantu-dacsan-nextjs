@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import HeroDecor from "@/components/season/HeroDecor";
 import Icon from "@/components/ui/Icon";
 import { btnBase, btnPrimary } from "@/components/ui/buttons";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -152,6 +153,8 @@ export default function HeroBanner() {
               );
             })}
           </div>
+
+          <HeroDecor />
 
           {/* Trước / dừng / sau: góc trên ảnh (điện thoại, ảnh nằm trên), góc dưới phải ảnh (từ lg) */}
           {/* Bình thường mờ và nền gần trong suốt để không che ảnh; rõ lên khi rê chuột vào banner hoặc khi bàn phím đang ở trên nút */}

@@ -126,6 +126,21 @@ How it works:
 3. Copy the **Site Key** to `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and the **Secret Key** to `TURNSTILE_SECRET_KEY` (Vercel:
    Production and Preview; locally: `.env.local`), then redeploy. The site key is public by design; never commit the secret key.
 
+## Seasonal theme (Christmas)
+
+From 1 to 31 December (Vietnam time) the site dresses up; outside that it looks as usual. The date rule is in
+`src/lib/season.ts` (add another entry to `seasons`, e.g. for Tết); the decorations are in `src/components/season` and are
+drawn with SVG, CSS and one canvas (no images).
+
+- **Snow** on every shop page (not in Admin): fewer flakes on phones, paused while the tab is hidden, never blocks clicks.
+  The snowflake button at the bottom left turns it off or on and the choice is remembered (`tuantustore-snow`). With
+  "reduce motion" there is no snow, no button and no twinkling.
+- A string of lights under the header; on the homepage banner lights, a pine sprig, twinkling stars and a snow drift.
+- A season greeting at the top of the Admin dashboard.
+
+**Preview outside December** with `npm run dev` only: open any page with `?mua=giang-sinh` (kept while you move around,
+until a full reload). The production build ignores it.
+
 ## Security headers
 
 `next.config.ts` sends on every address: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
@@ -194,6 +209,7 @@ Unknown pages and unknown products show a Vietnamese "Lỗi 404" message.
 | `tuantustore-product-views` | `{ productId: number of detail-page views }` in this browser (breaks ties in "Sản phẩm bán chạy" while nothing has been sold) | — (created at the first product view) |
 | `tuantustore-recently-viewed` | ids of the products this browser opened last (shown in "Đã xem gần đây") | — (not created until a product is opened) |
 | `tuantustore-migrations` | ids of the one-time clean-ups this browser already ran, e.g. `remove-legacy-admin` (removes the old sample admin account `admin@tuantustore.vn` and every `role` field) `remove-contact-requests` (deletes the old key `tuantustore-contact-requests` left by the removed Liên hệ page), `remove-music-state` (deletes the old key `tuantustore-music` left by the removed background music player) `products-added-at` (writes `addedAt: null` on every product saved before that field existed, so none of them shows as "Mới") and `replace-<id>` for the 6 replaced products (see below); see `runMigrations` in `src/lib/storage.ts` | written on the first visit |
+| `tuantustore-snow` | `false` when the visitor turned the Christmas snow off | — (snow on) |
 | `tuantustore-recent-searches` | the last 5 keywords searched in the header search box, newest first (shown as "Tìm gần đây") | — (created at the first search) |
 
 - **Blocked or full storage:** the site still opens, shows the sample products and one notice line at the top; every action that
