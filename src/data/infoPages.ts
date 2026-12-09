@@ -254,7 +254,7 @@ export const infoPages: InfoPage[] = [
       {
         heading: "Về website",
         paragraphs: [
-          "Đặc sản 3 Miền là đồ án học tập mô phỏng một cửa hàng đặc sản ba miền. Website không bán hàng thật, không thu tiền và không giao hàng.",
+          "Đặc sản 3 Miền là đồ án học tập mô phỏng một cửa hàng đặc sản ba miền. Website không bán hàng thật và không giao hàng.",
         ],
       },
       {

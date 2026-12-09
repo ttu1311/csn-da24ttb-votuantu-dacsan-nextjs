@@ -1,12 +1,14 @@
 // CHỈ DÙNG Ở SERVER: kiểm tra chữ ký và đọc dữ liệu webhook SePay.
 // Theo https://developer.sepay.vn/vi/sepay-webhooks/xac-thuc :
 //   X-SePay-Signature: "sha256=" + HMAC-SHA256 (hex) của "{timestamp}.{body gốc}" với Secret Key
-//   X-SePay-Timestamp: Unix timestamp (giây) lúc ký; cách hiện tại quá 5 phút thì từ chối (chống gửi lại request cũ)
+//   X-SePay-Timestamp: Unix timestamp (giây) lúc ký; cách hiện tại quá 24 giờ thì từ chối.
+// SePay khuyên 5 phút; ở đây nới ra để lần gửi lại muộn không bị từ chối. Request cũ bị gửi lại cũng không cộng hai lần,
+// vì giao dịch được chống trùng theo id (src/lib/paymentStore.ts).
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { extractPaymentRef } from "@/lib/payments";
 import type { PaymentTransfer } from "@/types";
 
-export const SIGNATURE_MAX_AGE_SECONDS = 300;
+export const SIGNATURE_MAX_AGE_SECONDS = 24 * 60 * 60;
 
 export function isValidSepaySignature(body: Buffer, signature: string | null, timestamp: string | null, secret: string) {
   if (!signature || !timestamp || !/^\d{1,12}$/.test(timestamp)) return false;

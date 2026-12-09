@@ -194,9 +194,10 @@ digits and letters (the server also reads the raw content, so it works without t
 
 **Not certain from SePay's documentation** (check in **Lịch sử gửi**):
 
-- It does not say whether an automatic retry or a manual replay signs again with a new timestamp. The server follows SePay's
-  advice and refuses a timestamp more than 5 minutes old. If retries keep the old timestamp, retries after 5 minutes get
-  401 and that order is confirmed by hand.
+- It does not say whether an automatic retry or a manual replay signs again with a new timestamp. SePay advises refusing a
+  timestamp more than 5 minutes old; the server **accepts up to 24 hours** instead, so retries (about 33 minutes in total)
+  and a manual replay the same day work either way. A captured request sent again cannot add money twice, because
+  transfers are deduplicated by SePay's transaction `id`. A replay of a request signed more than 24 hours ago gets 401.
 - The format of the secret key is not described; the samples use the string as it is, and so does the server.
 - It is not said whether Test mode needs any real bank link.
 
