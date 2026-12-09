@@ -44,24 +44,75 @@ export default function Snow() {
   );
 }
 
-type Flake = { x: number; y: number; size: number; speed: number; sway: number; swaySpeed: number; phase: number; alpha: number };
+type Flake = {
+  sprite: HTMLCanvasElement;
+  x: number;
+  y: number;
+  size: number;
+  speed: number;
+  sway: number;
+  swaySpeed: number;
+  phase: number;
+  angle: number;
+  spin: number; // radian mỗi giây (chấm tuyết không xoay)
+  alpha: number;
+};
 
-// Vẽ sẵn MỘT bông tuyết (trắng ngả xanh rất nhạt: trắng tinh thì không thấy được trên nền trắng), rồi chỉ việc dán lại
-function flakeSprite() {
+const between = (min: number, max: number) => min + Math.random() * (max - min);
+
+// Ba kiểu tinh thể: các cặp nhánh phụ [cách tâm, độ dài] trên mỗi cánh (cánh dài 42 trong khung 96)
+const crystalBranches = [
+  [[18, 13], [31, 8]],
+  [[15, 7], [27, 14]],
+  [[24, 17], [35, 7]],
+];
+
+// Hình được vẽ sẵn MỘT lần rồi chỉ việc dán lại (rất nhẹ). Nét trắng đè lên nét xám xanh rộng hơn một chút,
+// nên bông tuyết trắng có viền rất mảnh, thấy được trên nền trắng mà không nhòe.
+function makeSprite(size: number, draw: (context: CanvasRenderingContext2D) => void) {
   const sprite = document.createElement("canvas");
-  sprite.width = sprite.height = 32;
+  sprite.width = sprite.height = size;
   const context = sprite.getContext("2d");
-  if (!context) return sprite;
-  const ice = getComputedStyle(document.documentElement).getPropertyValue("--c-xmas-ice").trim().split(" ").join(",");
-  // Đốm mềm: giữa màu tuyết, ra ngoài mờ hẳn (giữa trắng tinh sẽ trông như bong bóng trên nền trắng)
-  const glow = context.createRadialGradient(16, 16, 0, 16, 16, 16);
-  glow.addColorStop(0, "#d9eafa");
-  glow.addColorStop(0.35, "#d3e6f8");
-  glow.addColorStop(0.65, `rgba(${ice},0.6)`);
-  glow.addColorStop(1, `rgba(${ice},0)`);
-  context.fillStyle = glow;
-  context.fillRect(0, 0, 32, 32);
+  if (context) {
+    context.translate(size / 2, size / 2);
+    draw(context);
+  }
   return sprite;
+}
+
+function crystalSprite(frost: string, branches: number[][]) {
+  return makeSprite(96, (context) => {
+    context.beginPath();
+    for (let arm = 0; arm < 6; arm++) {
+      context.save();
+      context.rotate((arm * Math.PI) / 3);
+      context.moveTo(0, 0);
+      context.lineTo(0, -42);
+      for (const [at, length] of branches) {
+        for (const side of [-1, 1]) {
+          context.moveTo(0, -at);
+          context.lineTo(side * length * 0.82, -at - length * 0.57); // nhánh nghiêng 55° so với cánh
+        }
+      }
+      context.restore();
+    }
+    context.lineCap = "round";
+    for (const [color, width] of [[frost, 8], ["#fff", 4]] as const) {
+      context.strokeStyle = color;
+      context.lineWidth = width;
+      context.stroke();
+    }
+  });
+}
+
+// Chấm tuyết li ti: tô đặc màu xám xanh nhạt (chấm trắng có viền ở cỡ này trông như vòng rỗng, giống bong bóng)
+function dotSprite(ice: string) {
+  return makeSprite(24, (context) => {
+    context.beginPath();
+    context.arc(0, 0, 11, 0, Math.PI * 2);
+    context.fillStyle = ice;
+    context.fill();
+  });
 }
 
 function SnowCanvas() {
@@ -71,7 +122,9 @@ function SnowCanvas() {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
-    const sprite = flakeSprite();
+    const token = (name: string) => `rgb(${getComputedStyle(document.documentElement).getPropertyValue(name).trim().split(" ").join(",")})`;
+    const crystals = crystalBranches.map((branches) => crystalSprite(token("--c-xmas-frost"), branches));
+    const dot = dotSprite(token("--c-xmas-ice"));
     let width = 0;
     let height = 0;
 
@@ -85,19 +138,25 @@ function SnowCanvas() {
     }
     resize();
 
-    // Điện thoại ít bông hơn máy tính
-    const count = width < 640 ? 28 : 70;
-    const flakes: Flake[] = Array.from({ length: count }, () => {
-      const size = 6 + Math.random() * 10;
+    // Vài bông lớn thấy rõ hình tinh thể, còn lại là chấm tuyết li ti. Điện thoại ít bông hơn máy tính.
+    const phone = width < 640;
+    const crystalCount = phone ? 7 : 18;
+    const count = phone ? 24 : 60;
+    const flakes: Flake[] = Array.from({ length: count }, (_, index) => {
+      const crystal = index < crystalCount;
+      const size = crystal ? between(16, 30) : between(2.5, 5);
       return {
+        sprite: crystal ? crystals[index % crystals.length] : dot,
         x: Math.random() * width,
         y: Math.random() * height,
         size,
-        speed: 14 + size * 3 + Math.random() * 12, // bông to rơi nhanh hơn (px/giây)
-        sway: 6 + Math.random() * 20,
-        swaySpeed: 0.4 + Math.random() * 0.9,
-        phase: Math.random() * Math.PI * 2,
-        alpha: 0.65 + Math.random() * 0.35,
+        speed: crystal ? 16 + size * 1.4 + between(0, 10) : between(22, 46), // px/giây
+        sway: between(6, 26),
+        swaySpeed: between(0.4, 1.3),
+        phase: between(0, Math.PI * 2),
+        angle: between(0, Math.PI * 2),
+        spin: crystal ? between(0.15, 0.6) * (Math.random() < 0.5 ? -1 : 1) : 0,
+        alpha: between(0.8, 1),
       };
     });
 
@@ -110,12 +169,17 @@ function SnowCanvas() {
       for (const flake of flakes) {
         flake.y += flake.speed * seconds;
         flake.phase += flake.swaySpeed * seconds;
+        flake.angle += flake.spin * seconds;
         if (flake.y > height + flake.size) {
           flake.y = -flake.size;
           flake.x = Math.random() * width;
         }
+        context!.save();
         context!.globalAlpha = flake.alpha;
-        context!.drawImage(sprite, flake.x + Math.sin(flake.phase) * flake.sway - flake.size / 2, flake.y - flake.size / 2, flake.size, flake.size);
+        context!.translate(flake.x + Math.sin(flake.phase) * flake.sway, flake.y);
+        context!.rotate(flake.angle);
+        context!.drawImage(flake.sprite, -flake.size / 2, -flake.size / 2, flake.size, flake.size);
+        context!.restore();
       }
       frame = requestAnimationFrame(draw);
     }
