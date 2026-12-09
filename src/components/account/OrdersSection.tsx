@@ -10,8 +10,10 @@ import Stars from "@/components/reviews/Stars";
 import { ReviewForm, ratingLabels } from "@/components/reviews/ProductReviews";
 import { btnBase, btnPrimary } from "@/components/ui/buttons";
 import { useStore } from "@/context/StoreContext";
+import { usePaymentCheck } from "@/hooks/usePaymentCheck";
 import { formatDate, formatVND } from "@/lib/format";
-import { customerCanCancel, paymentStatusOf } from "@/lib/orders";
+import { customerCanCancel, isAwaitingPayment, paymentStatusOf } from "@/lib/orders";
+import { paymentSummary } from "@/lib/payments";
 
 // "Lịch sử mua hàng": chỉ gồm đơn của người đang đăng nhập, mới nhất lên đầu.
 // Đơn đã hoàn thành (khách đã nhận hàng): mỗi món có nút chấm sao và nhận xét. Đánh giá này cũng hiện ở trang chi tiết sản phẩm.
@@ -22,6 +24,8 @@ export default function OrdersSection({ userId }: { userId: string }) {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   // Mã của đơn hàng đang mở chi tiết
   const [openCode, setOpenCode] = useState<string | null>(null);
+  // Mở trang: hỏi server một lần xem các đơn chuyển khoản còn chờ đã có tiền về chưa
+  usePaymentCheck(myOrders.flatMap((order) => (isAwaitingPayment(order) && order.paymentRef ? [order.paymentRef] : [])));
 
   return (
     // Tiêu đề "Lịch sử mua hàng" là tiêu đề của cả trang (AccountShell), không lặp lại ở đây
@@ -67,9 +71,23 @@ export default function OrdersSection({ userId }: { userId: string }) {
                 {/* Còn "Chờ xác nhận" thì khách tự hủy được; cửa hàng đã xác nhận thì không */}
                 {customerCanCancel(order) && <CancelOrderButton code={order.code} />}
 
-                {isOpen && paymentStatusOf(order) === "UNPAID" && order.status !== "CANCELLED" && (
+                {/* Mới trả một phần: nói rõ ngay ở danh sách; "Mở mã QR" hiện mã đúng phần còn thiếu */}
+                {paymentStatusOf(order) === "PARTIAL" && !isOpen && (
+                  <div className="mt-3 rounded-lg bg-gold-soft px-4 py-2 text-sm text-gold-ink">
+                    <p>
+                      Đã nhận {formatVND(paymentSummary(order).received)}, còn thiếu{" "}
+                      <span className="whitespace-nowrap font-bold">{formatVND(paymentSummary(order).remaining)}</span>.
+                    </p>
+                    <button type="button" onClick={() => setOpenCode(order.code)} className="min-h-11 font-semibold underline underline-offset-4">
+                      Mở mã QR phần còn thiếu
+                    </button>
+                  </div>
+                )}
+
+                {/* Còn chờ tiền thì có mã QR; đã trả qua chuyển khoản tự động thì báo thành công */}
+                {isOpen && (isAwaitingPayment(order) || Boolean(order.transfers && paymentStatusOf(order) === "PAID")) && (
                   <div className="mt-3">
-                    <BankTransferQR orderCode={order.code} amount={order.total} />
+                    <BankTransferQR orderCode={order.code} />
                   </div>
                 )}
                 {isOpen && (

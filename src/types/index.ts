@@ -52,9 +52,12 @@ export interface User {
   name: string;
   email: string; // luôn lưu bằng chữ thường, duy nhất
   phone: string; // "" khi chưa biết
-  // CHỮ THƯỜNG, có chủ đích: đây là bản demo front-end không có server, nên mật khẩu vốn không thể được bảo vệ.
+  // Không có ở tài khoản tạo bằng "Đăng nhập với Google" (không đăng nhập bằng mật khẩu được).
+  // CHỮ THƯỜNG, có chủ đích: tài khoản chỉ nằm trong trình duyệt (không lưu ở server), nên mật khẩu vốn không thể được bảo vệ.
   // Xem src/lib/password.ts và "Demo accounts and passwords" trong README.md. Đừng bao giờ dùng mật khẩu thật ở đây.
-  password: string;
+  password?: string;
+  googleSub?: string; // mã định danh tài khoản Google đã liên kết (claim `sub`)
+  picture?: string; // ảnh đại diện Google (chưa hiển thị ở đâu)
   address?: SavedAddress; // địa chỉ giao hàng mặc định ("Mua cho bản thân" ở trang thanh toán). Không có = chưa lưu.
   createdAt: string; // ngày ISO
 }
@@ -80,9 +83,15 @@ export type OrderStatus = "PENDING" | "CONFIRMED" | "SHIPPING" | "COMPLETED" | "
 
 export type PaymentMethod = "COD" | "BANK_TRANSFER";
 
-// Chỉ đơn chuyển khoản mới có: UNPAID = "Chờ thanh toán", PAID = "Đã thanh toán".
-// TẠM THỜI Admin xác nhận thủ công; khi có backend, webhook của cổng thanh toán sẽ chuyển sang PAID.
-export type PaymentStatus = "UNPAID" | "PAID";
+// Thông tin Google đã được server kiểm tra (/api/auth/google)
+export type GoogleProfile = { sub: string; email: string; name: string; picture: string };
+
+// Chỉ đơn chuyển khoản mới có: UNPAID = "Chờ thanh toán", PARTIAL = "Thanh toán một phần", PAID = "Đã thanh toán".
+// Webhook SePay báo tiền về (src/lib/payments.ts); Admin vẫn xác nhận tay được.
+export type PaymentStatus = "UNPAID" | "PARTIAL" | "PAID";
+
+// Một lần chuyển khoản nhận được: id giao dịch SePay, số tiền (VND), thời gian ISO
+export type PaymentTransfer = { id: number; amount: number; at: string };
 
 // Bản sao của sản phẩm tại thời điểm mua,
 // để thay đổi sản phẩm về sau (tên, giá) không bao giờ làm đổi một đơn hàng cũ.
@@ -107,7 +116,10 @@ export interface Order {
   forOther?: boolean; // true = khách đã đăng nhập mua tặng người thân: họ tên, số điện thoại, địa chỉ là của người nhận
   paymentMethod: PaymentMethod;
   paymentStatus?: PaymentStatus; // chỉ có ở đơn chuyển khoản (đơn chuyển khoản cũ không có = chưa thanh toán)
-  paidAt?: string; // ngày ISO Admin xác nhận đã nhận tiền
+  paidAt?: string; // ngày ISO đủ tiền (webhook), hoặc ngày Admin xác nhận đã nhận tiền
+  paymentRef?: string; // nội dung chuyển khoản riêng của đơn (đơn cũ không có: nội dung là mã đơn, chỉ xác nhận tay)
+  amountPaid?: number; // tổng tiền nhận được qua webhook
+  transfers?: PaymentTransfer[]; // từng lần chuyển, không trùng id
   status: OrderStatus;
   cancelledByCustomer?: true; // khách tự hủy khi đơn còn "Chờ xác nhận" (không có = Admin hủy, hoặc đơn chưa hủy)
   items: OrderItem[];

@@ -1,9 +1,8 @@
 // Tài khoản ngân hàng nhận chuyển khoản, dùng để tạo mã QR VietQR ở trang thanh toán.
 // Điền số thật trong tệp .env.local (xem .env.example), KHÔNG sửa giá trị mẫu dưới đây.
 //
-// ⚠️ TẠM THỜI (chưa có backend): khách quét QR và chuyển khoản, đơn ở trạng thái "Chờ thanh toán",
-// Admin bấm "Xác nhận đã nhận tiền" thủ công. Xác nhận TỰ ĐỘNG cần một server nhận webhook từ cổng thanh toán
-// (dự kiến PayOS): kiểm tra chữ ký, khớp mã đơn + số tiền, và không xác nhận trùng một giao dịch.
+// Khi tài khoản này được liên kết với SePay (xem README), tiền về được tự ghi vào đơn: webhook /api/payments/sepay,
+// nội dung chuyển khoản là Order.paymentRef. Chưa liên kết thì Admin bấm "Xác nhận đã nhận tiền" như trước.
 
 // Tài khoản MẪU: số tài khoản toàn số 0 để không ai chuyển nhầm tiền thật cho người lạ
 const sampleAccount = {

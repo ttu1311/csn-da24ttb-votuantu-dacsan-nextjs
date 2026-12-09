@@ -15,7 +15,9 @@ const privateNetworkAddresses = [
 // những gì trang tải về, nên CAPTCHA của Cloudflare, mã QR (SVG vẽ tại chỗ) và ảnh không bị ảnh hưởng.
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" }, // trình duyệt không tự đoán kiểu tệp
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }, // trang ngoài chỉ biết tên miền, không biết đường dẫn
+  // trang ngoài chỉ biết tên miền, không biết đường dẫn. Riêng `npm run dev`: Google yêu cầu no-referrer-when-downgrade để nút
+  // "Đăng nhập với Google" chạy được trên http://localhost.
+  { key: "Referrer-Policy", value: process.env.NODE_ENV === "development" ? "no-referrer-when-downgrade" : "strict-origin-when-cross-origin" },
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'" }, // không trang nào được nhúng website (chống clickjacking)
   { key: "X-Frame-Options", value: "DENY" }, // như trên, cho trình duyệt cũ
 ];

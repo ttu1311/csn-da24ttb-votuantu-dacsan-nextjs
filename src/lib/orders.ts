@@ -1,6 +1,7 @@
 // Nhãn, màu sắc, mã đơn hàng và quy tắc thanh toán. Dùng chung cho trang thanh toán, trang tài khoản và các trang Admin.
 import type { Order, OrderStatus, PaymentMethod, PaymentStatus, SavedAddress } from "@/types";
 import { validateAddress } from "@/lib/address";
+import { hasReceivedMoney } from "@/lib/payments";
 import { isValidEmail, isValidPhone, normalizePhone } from "@/lib/validation";
 
 // 4 trạng thái, theo thứ tự một đơn hàng đi qua (đơn "Đã hủy" thì dừng lại, không đi tiếp)
@@ -15,9 +16,10 @@ export function samePhone(a: string, b: string) {
   return comparable(a) === comparable(b);
 }
 
-// Khách chỉ tự hủy được khi cửa hàng CHƯA xác nhận đơn. Đã xác nhận rồi thì phải liên hệ cửa hàng.
-export function customerCanCancel(order: Pick<Order, "status">) {
-  return order.status === "PENDING";
+// Khách chỉ tự hủy được khi cửa hàng CHƯA xác nhận đơn và CHƯA nhận đồng nào của đơn đó (kể cả một phần).
+// Đã xác nhận hoặc đã nhận tiền thì phải liên hệ cửa hàng.
+export function customerCanCancel(order: Pick<Order, "status" | "total" | "amountPaid" | "paymentStatus">) {
+  return order.status === "PENDING" && !hasReceivedMoney(order);
 }
 
 // Đơn chưa giao (hàng còn ở cửa hàng): hủy hoặc xóa đơn thì trả hàng lại kho
@@ -75,11 +77,13 @@ export const paymentMethodLabels: Record<PaymentMethod, string> = {
 
 export const paymentStatusLabels: Record<PaymentStatus, string> = {
   UNPAID: "Chờ thanh toán",
+  PARTIAL: "Thanh toán một phần",
   PAID: "Đã thanh toán",
 };
 
 export const paymentStatusStyles: Record<PaymentStatus, string> = {
   UNPAID: "bg-sale/10 text-sale",
+  PARTIAL: "bg-gold-soft text-gold-ink",
   PAID: "bg-che-soft text-che",
 };
 
@@ -111,9 +115,10 @@ export function adminOrdersUrl(filter: { status?: OrderStatus | null; awaitingPa
   return text ? `${ADMIN_ORDERS_PATH}?${text}` : ADMIN_ORDERS_PATH;
 }
 
-// Đơn chuyển khoản chưa nhận tiền (đơn đã hủy thì thôi, xem paymentStatusOf)
+// Đơn chuyển khoản chưa nhận đủ tiền (đơn đã hủy thì thôi, xem paymentStatusOf)
 export function isAwaitingPayment(order: Order) {
-  return paymentStatusOf(order) === "UNPAID";
+  const status = paymentStatusOf(order);
+  return status === "UNPAID" || status === "PARTIAL";
 }
 
 // Trạng thái thanh toán của một đơn: null với đơn COD (trả khi nhận hàng), và với đơn chuyển khoản đã hủy mà chưa nhận tiền

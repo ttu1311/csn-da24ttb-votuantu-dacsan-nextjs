@@ -5,6 +5,7 @@ import AdminOrderRow from "@/components/admin/AdminOrderRow";
 import { chipBase, chipOff, chipOn, table, tableWrap, td, th } from "@/components/admin/tableStyles";
 import Icon from "@/components/ui/Icon";
 import { useStore } from "@/context/StoreContext";
+import { usePaymentCheck } from "@/hooks/usePaymentCheck";
 import {
   AWAITING_PAYMENT_SLUG,
   adminOrderStatuses,
@@ -37,6 +38,15 @@ export default function AdminOrderTable() {
     .filter((order) => (status === null || order.status === status) && (!awaitingPayment || isAwaitingPayment(order)) && (customer === null || order.userId === customer.id))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const filtering = status !== null || awaitingPayment || customer !== null;
+
+  // Mở trang: hỏi server một lần cho các đơn có nội dung chuyển khoản riêng, mới nhất trước, tối đa 50 đơn. Gồm cả đơn
+  // đã đủ tiền và đã hủy, để thấy tiền chuyển dư hoặc tiền về sau khi hủy.
+  usePaymentCheck(
+    [...orders]
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .flatMap((order) => (order.paymentRef ? [order.paymentRef] : []))
+      .slice(0, 50)
+  );
 
   function chooseStatus(next: OrderStatus | null) {
     replaceParams(pathname, searchParams, (params) => {

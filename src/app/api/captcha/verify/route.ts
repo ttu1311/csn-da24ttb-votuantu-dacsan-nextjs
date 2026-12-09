@@ -2,7 +2,7 @@
 // Xác minh token Cloudflare Turnstile Ở PHÍA SERVER (khóa bí mật không bao giờ tới trình duyệt).
 // Form đăng ký gọi route này trước khi tạo tài khoản. Phần xác minh dùng chung nằm ở src/lib/turnstile.ts.
 //
-// ⚠️ GIỚI HẠN HIỆN TẠI: tài khoản vẫn được tạo trong localStorage của trình duyệt (dự án chưa có backend/database),
+// ⚠️ GIỚI HẠN HIỆN TẠI: tài khoản vẫn được tạo trong localStorage của trình duyệt (dự án không lưu tài khoản ở server),
 // nên một bot cố ý vẫn có thể bỏ qua bước này. Khi có backend: API đăng ký phải tự gọi verifyTurnstile()
 // và chỉ tạo tài khoản khi xác minh thành công.
 import { isTurnstileToken, turnstileClientIp, turnstileSecretKey, verifyTurnstile } from "@/lib/turnstile";

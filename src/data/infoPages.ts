@@ -74,8 +74,8 @@ export const infoPages: InfoPage[] = [
         heading: "Chuyển khoản ngân hàng (quét mã QR)",
         steps: [
           "Chọn “Chuyển khoản ngân hàng” khi thanh toán và bấm “Đặt hàng”.",
-          "Trang xác nhận hiện mã QR có sẵn số tiền và nội dung chuyển khoản là mã đơn (ví dụ TT-000001). Mở ứng dụng ngân hàng và quét mã.",
-          "Đơn ở trạng thái “Chờ thanh toán” cho tới khi cửa hàng xác nhận đã nhận tiền, rồi chuyển sang “Đã thanh toán”.",
+          "Trang xác nhận hiện mã QR có sẵn số tiền và nội dung chuyển khoản riêng của đơn (ví dụ TT000001K7QX2M). Mở ứng dụng ngân hàng và quét mã.",
+          "Đơn ở trạng thái “Chờ thanh toán” cho tới khi tiền về, rồi chuyển sang “Đã thanh toán” (tự động, hoặc do cửa hàng xác nhận). Chuyển chưa đủ thì đơn là “Thanh toán một phần” và mã QR mới hiện đúng số còn thiếu; chuyển dư thì cửa hàng hoàn lại.",
           "Chưa kịp chuyển? Mã QR xem lại được ở “Lịch sử mua hàng” (trang Tài khoản) hoặc trang Tra cứu đơn hàng. Hãy giữ nguyên nội dung chuyển khoản để cửa hàng đối chiếu đúng đơn.",
         ],
       },
@@ -118,7 +118,7 @@ export const infoPages: InfoPage[] = [
       {
         question: "Tôi có hủy đơn được không?",
         answer:
-          "Được, khi đơn còn “Chờ xác nhận”: bấm “Hủy đơn” ở mục “Lịch sử mua hàng” (trang Tài khoản) hoặc ở trang Tra cứu đơn hàng. Khi cửa hàng đã xác nhận đơn thì không tự hủy được nữa; nếu cần thay đổi, hãy liên hệ cửa hàng.",
+          "Được, khi đơn còn “Chờ xác nhận” và cửa hàng chưa nhận tiền chuyển khoản của đơn: bấm “Hủy đơn” ở mục “Lịch sử mua hàng” (trang Tài khoản) hoặc ở trang Tra cứu đơn hàng. Khi cửa hàng đã xác nhận đơn hoặc đã nhận tiền (kể cả một phần) thì không tự hủy được nữa; nếu cần thay đổi, hãy liên hệ cửa hàng.",
       },
       {
         question: "Tôi có cần tạo tài khoản để mua hàng không?",
@@ -215,7 +215,7 @@ export const infoPages: InfoPage[] = [
       {
         heading: "Thông tin được lưu",
         list: [
-          "Khi đăng ký: họ tên, email, số điện thoại và mật khẩu.",
+          "Khi đăng ký: họ tên, email, số điện thoại và mật khẩu. Đăng nhập bằng Google: họ tên, email, ảnh đại diện và mã định danh tài khoản Google (không có mật khẩu).",
           "Khi đặt hàng: họ tên, số điện thoại, email, địa chỉ giao hàng, ghi chú và các sản phẩm đã mua.",
           "Giỏ hàng, sản phẩm yêu thích và đánh giá bạn viết.",
           "Các sản phẩm bạn vừa xem, số lượt xem và những từ khóa bạn tìm gần đây.",
@@ -224,7 +224,8 @@ export const infoPages: InfoPage[] = [
       {
         heading: "Thông tin được lưu ở đâu",
         paragraphs: [
-          "Website không có cơ sở dữ liệu trên máy chủ: các thông tin trên chỉ được lưu trong bộ nhớ (localStorage hoặc sessionStorage) của chính trình duyệt bạn đang dùng. Trình duyệt khác, máy khác hoặc khi bạn xóa dữ liệu trang web thì sẽ không còn thấy các thông tin này.",
+          "Tài khoản, giỏ hàng và đơn hàng không được lưu trên máy chủ: các thông tin trên chỉ được lưu trong bộ nhớ (localStorage hoặc sessionStorage) của chính trình duyệt bạn đang dùng. Trình duyệt khác, máy khác hoặc khi bạn xóa dữ liệu trang web thì sẽ không còn thấy các thông tin này.",
+          "Riêng chuyển khoản tự xác nhận: máy chủ lưu nội dung chuyển khoản của đơn, số tiền, thời gian và mã giao dịch (không lưu tên, số tài khoản hay nội dung khác của người chuyển) trong 90 ngày.",
           "Vì là bản demo, mật khẩu được lưu ở dạng chữ thường trong trình duyệt. Đừng dùng mật khẩu thật mà bạn dùng ở nơi khác.",
         ],
       },
@@ -233,6 +234,8 @@ export const infoPages: InfoPage[] = [
         list: [
           "Mở trang: như mọi website, máy chủ đặt website nhận địa chỉ trang bạn mở (kể cả từ khóa tìm kiếm hay mã đơn nằm trên địa chỉ) và địa chỉ IP của bạn.",
           "Đăng ký tài khoản: trang tải ô xác minh CAPTCHA (Cloudflare Turnstile). Kết quả xác minh được gửi tới máy chủ của website rồi tới Cloudflare để kiểm tra; Cloudflare nhận thông tin kỹ thuật của trình duyệt, như địa chỉ IP. Họ tên, email, số điện thoại và mật khẩu của bạn không được gửi đi.",
+          "Đăng nhập với Google: trang đăng nhập và đăng ký tải nút của Google, nên Google nhận thông tin kỹ thuật của trình duyệt. Khi bạn đăng nhập, mã xác thực do Google cấp được gửi tới máy chủ của website để kiểm tra.",
+          "Chuyển khoản: ngân hàng báo giao dịch cho dịch vụ SePay, SePay gửi về máy chủ của website để ghi nhận thanh toán.",
           "Tìm bằng giọng nói (nút micro ở ô tìm kiếm): dùng tính năng nhận dạng giọng nói của trình duyệt, nên âm thanh được gửi tới máy chủ của hãng trình duyệt (Chrome gửi tới Google) để chuyển thành chữ. Trình duyệt hỏi xin quyền dùng micro; bạn không bấm nút này thì không có âm thanh nào được gửi.",
         ],
       },

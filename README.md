@@ -3,9 +3,10 @@
 University project: **"Thiết kế Front-end cho Website cửa hàng bán đặc sản"**.
 An online store for Vietnamese specialties from the three regions — **Miền Bắc, Miền Trung, Miền Nam**.
 
-> **Front-end only.** This project has **no backend, no database and no real authentication**.
-> All data (products, accounts, cart, orders) is kept in the browser with `localStorage`,
-> so the website can demonstrate a complete shopping and admin workflow without a server.
+> **A front-end project with a small backend.** Shop data (products, accounts, cart, orders) is kept in the browser with
+> `localStorage`: there is **no database of accounts or orders and no real authentication**. The server only does a few things
+> in API routes: the CAPTCHA check, the admin login, receiving bank-transfer webhooks (stored in Redis) and checking Google
+> sign-in tokens. See "Small backend: automatic bank transfers and Google sign-in".
 
 ---
 
@@ -18,8 +19,8 @@ An online store for Vietnamese specialties from the three regions — **Miền B
 | TypeScript | 5.9 | types |
 | Tailwind CSS | 3.4 (LTS) | styling (design tokens in `tailwind.config.ts`) |
 
-One extra library: `qrcode` 1.5.4, which draws the VietQR bank-transfer code in the browser.
-No state manager, no UI kit, no authentication library.
+Extra libraries: `qrcode` (draws the VietQR code in the browser), `@upstash/redis` (stores received transfers, server only)
+and `google-auth-library` (checks Google ID tokens, server only). No state manager, no UI kit.
 
 ## Run the project
 
@@ -38,6 +39,9 @@ Open the address printed in the terminal (usually http://localhost:3000).
 | --- | --- | --- |
 | `NEXT_PUBLIC_BANK_BIN`, `NEXT_PUBLIC_BANK_NAME`, `NEXT_PUBLIC_BANK_ACCOUNT_NO`, `NEXT_PUBLIC_BANK_ACCOUNT_NAME` | the account printed in the bank-transfer QR code | a **sample** account (`0000000000`) with a "do not transfer" warning |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | the Cloudflare Turnstile CAPTCHA on `/dang-ky` and `/dang-nhap-quan-tri` | dev: Cloudflare's **test keys** (always pass). Production: registration and admin login are refused until real keys are set |
+| `SEPAY_WEBHOOK_SECRET` | checks the signature of SePay webhooks (server only) | every webhook is refused (401); transfers are confirmed by hand |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis (created by the Vercel Marketplace; `UPSTASH_REDIS_REST_URL` / `_TOKEN` also work) | dev: transfers are kept in memory until the server stops. Production: the payment routes answer 503 |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | "Sign in with Google" (public value) | the Google button is not shown |
 | `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET` | the admin login (see "Admin login" below); create both with `npm run admin:hash` | admin login is refused **in every environment** and `/dang-nhap-quan-tri` names the missing variables |
 
 `.env.local` is ignored by git; never commit real keys.
@@ -126,9 +130,108 @@ How it works:
 3. Copy the **Site Key** to `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and the **Secret Key** to `TURNSTILE_SECRET_KEY` (Vercel:
    Production and Preview; locally: `.env.local`), then redeploy. The site key is public by design; never commit the secret key.
 
+## Small backend: automatic bank transfers and Google sign-in
+
+| Route | What it does |
+| --- | --- |
+| `POST /api/payments/sepay` | SePay webhook. Checks the HMAC-SHA256 signature, keeps only incoming money whose content holds a transfer content of this shop, stores it in Redis, answers `{"success": true}` |
+| `GET /api/payments/status?code=<paymentRef>` | `{ amountPaid, transfers: [{ id, amount, at }] }` for that content, nothing else |
+| `POST /api/auth/google` | checks a Google ID token (signature, audience, issuer, expiry, `email_verified`) and returns `{ sub, email, name, picture }` |
+
+### How automatic confirmation works
+
+1. A new bank-transfer order gets `paymentRef`, e.g. `TT000001K7QX2M`: `TT`, the order number, 6 random characters. It is
+   the transfer content in the QR code. The order code `TT-000001` cannot be used: every browser counts from 1, so two
+   customers would share it. Orders saved before this have no `paymentRef` and are confirmed by hand.
+2. The bank tells SePay, SePay calls the webhook. Each transaction is one field of the Redis hash `pay:<paymentRef>`, keyed
+   by SePay's transaction `id`, so a repeated delivery is not counted twice. Only the content, amount, time and id are kept,
+   for 90 days.
+3. Orders live in the browser, so the browser that holds the order fetches the status: the QR box every 5 seconds (paused
+   while the tab is hidden, stops after 15 minutes with a "check again" button); purchase history, order lookup and the
+   Admin order page once when opened.
+4. `recordTransfers` (StoreContext) adds up the transfers. Total reached or exceeded: "Đã thanh toán", `paidAt` set, a
+   "Chờ xác nhận" order becomes "Đã xác nhận". Less: "Thanh toán một phần", with a new QR code for the missing amount.
+   Overpaid: Admin sees the amount to return. Cancelled order that receives money: Admin sees "Cần hoàn tiền".
+
+⚠️ The amount is compared in the browser and the order is in `localStorage`, so this is **not** protection against a
+customer editing their own data. A real shop keeps orders on the server. The Admin sees only orders of the same browser.
+
+### Set up Upstash Redis (Vercel)
+
+1. Vercel → the project → **Storage** (or Marketplace) → **Upstash** → Redis → create a database near Vietnam.
+2. Connect it to the project for Production and Preview. Keep the default variable names (`KV_REST_API_URL`,
+   `KV_REST_API_TOKEN`).
+3. Redeploy. Local development does not need Redis.
+
+### Set up SePay
+
+Create the secret first: `openssl rand -hex 32`. Put it in Vercel as `SEPAY_WEBHOOK_SECRET` and paste the same value into
+the webhook. The webhook URL is `https://<production domain>/api/payments/sepay` (preview deployments are behind Vercel's
+deployment protection, which SePay cannot pass).
+
+Webhook settings: authentication **HMAC-SHA256**, Content-Type **application/json**, transaction type **money in**, and
+turn on **"Tự động gửi lại khi server trả lỗi"**. Optional: payment code structure prefix `TT`, suffix exactly 12 characters,
+digits and letters (the server also reads the raw content, so it works without this).
+
+**Try it with SePay Test mode** (no real money):
+
+1. my.sepay.vn → **Test mode** in the sidebar.
+2. Test mode → **Tài khoản ngân hàng** → **Thêm tài khoản** → **Tạo thủ công**.
+3. Test mode → **Tích hợp Webhook** → **Thêm webhook** with the URL and settings above (a Test mode webhook has its own
+   secret field: use the same value as `SEPAY_WEBHOOK_SECRET`).
+4. On the website place a bank-transfer order and keep the QR page open.
+5. Test mode → **Mô phỏng giao dịch**: money in, the amount, and the order's transfer content (`TT…`) as content.
+6. The QR page changes within a few seconds. Delivery results are under **Tích hợp Webhook** → **Lịch sử gửi**.
+
+**When the real bank account can be linked:**
+
+1. Link it in SePay (live mode). Check the bank's page in SePay's documentation: some account types receive only through a
+   virtual account, and then the QR code must use that number.
+2. In Vercel set `NEXT_PUBLIC_BANK_BIN`, `NEXT_PUBLIC_BANK_NAME`, `NEXT_PUBLIC_BANK_ACCOUNT_NO`,
+   `NEXT_PUBLIC_BANK_ACCOUNT_NAME` (no code change is tied to a bank), then redeploy: these are built into the pages.
+3. Create the **live** webhook with the same settings and add the account to it (accounts linked later are not added by themselves).
+4. Place the smallest possible order, pay it for real and check **Lịch sử gửi**.
+
+**Not certain from SePay's documentation** (check in **Lịch sử gửi**):
+
+- It does not say whether an automatic retry or a manual replay signs again with a new timestamp. The server follows SePay's
+  advice and refuses a timestamp more than 5 minutes old. If retries keep the old timestamp, retries after 5 minutes get
+  401 and that order is confirmed by hand.
+- The format of the secret key is not described; the samples use the string as it is, and so does the server.
+- It is not said whether Test mode needs any real bank link.
+
+**Try it on your computer** (any value works as the test secret):
+
+```bash
+SEPAY_WEBHOOK_SECRET=test-secret npm run dev
+# in another terminal; replace TT... with the transfer content on the QR page
+body='{"id":1,"transferType":"in","transferAmount":100000,"content":"TT000001K7QX2M","transactionDate":"2026-12-09 10:00:00"}'
+ts=$(date +%s)
+sig=$(printf '%s.%s' "$ts" "$body" | openssl dgst -sha256 -hmac test-secret -r | cut -d' ' -f1)
+curl -i http://localhost:3000/api/payments/sepay -H "Content-Type: application/json" \
+  -H "X-SePay-Timestamp: $ts" -H "X-SePay-Signature: sha256=$sig" --data-binary "$body"
+```
+
+Use a new `id` for every new transfer. The same `id` again is ignored.
+
+### Set up Sign in with Google
+
+1. [Google Cloud Console](https://console.cloud.google.com/) → create a project → set up the OAuth consent screen (app name,
+   support email; the basic `openid email profile` scopes are enough).
+2. Create an **OAuth client ID** of type **Web application**. **Authorized JavaScript origins**: `http://localhost`,
+   `http://localhost:3000` and `https://<production domain>`. No redirect URI is needed.
+3. Put the client ID in `.env.local` and in Vercel as `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, then restart / redeploy.
+4. If the consent screen is in "Testing" status, add the accounts that will try it as test users.
+
+Google refuses plain `http://` LAN addresses (the phone demo): there, use email and password.
+
+An email that already has an account signs in to that account (matched by Google's `sub` first, then by email). A new one is
+created without a password, so it cannot log in with a password. The admin login is not affected.
+
 ## Security headers
 
-`next.config.ts` sends on every address: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
+`next.config.ts` sends on every address: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`
+(`no-referrer-when-downgrade` in `npm run dev` only, which Google requires for its button on `http://localhost`),
 `Content-Security-Policy: frame-ancestors 'none'` and `X-Frame-Options: DENY` (no site may put this one in a frame); the
 `X-Powered-By` header is off. The policy has no `script-src` / `img-src` rules, so it does not limit what the pages load.
 
@@ -153,15 +256,15 @@ exists only in that phone's browser. It does not appear in the Admin pages opene
 | `/san-pham` | Product list, redesigned. The page title ("Tất cả sản phẩm", the `h1`) is for screen readers only (`sr-only`), so the quick picks start right under the menu. **"Gợi ý nhanh"** (`QuickPicks`): one row of chips (never wrapped), each with an SVG icon and a product count, for collections the left filters (region, province, price) do not offer. **Bán chạy** = the products wearing a "Bán chạy" badge; **Hàng mới về** = the products wearing a "Mới" badge (both read the same `productBadges` result as the cards); **Được đánh giá cao** = average of at least 4.5 stars from at least 3 reviews (`ratingsByProduct`); **Quà biếu** = products tagged with the gift-box occasion "Quà Tết" or "Biếu ông bà, bố mẹ" (`Product.occasions`, editable in Admin); **Ăn vặt, nhâm nhi** = products tagged with that occasion; **Đặc sản trứ danh** = products whose brand is of kind "Chỉ dẫn địa lý" (geographical indication) in `src/data/brands.ts`; its chip shows the note "Sản phẩm mang chỉ dẫn địa lý được Nhà nước bảo hộ" on hover or keyboard focus (Esc closes it). The criteria are functions in `src/lib/products.ts` (`productCollections`). A chip with 0 products is hidden, so a fresh browser shows the last three; the others appear once there are sales, reviews, low stock or products added by the Admin. One collection at a time, clicking it again clears it; it combines with the left filters, the keyword and the sort, shows as a "Gợi ý: …" chip in the applied conditions, and lives in the address as `?bo-suu-tap=ban-chay|hang-moi|danh-gia-cao|qua-bieu|an-vat|tru-danh` (the old `chi-dan-dia-ly` still works; an unknown or empty collection is ignored). The count sits under the name. On phones the row scrolls sideways; from `md` the chips stretch to share the row (all six fit at 1280px), and on narrower screens the row scrolls, with a faded edge and arrow buttons on the side that still hides chips. **Result bar**: count, sort select, removable chips for the applied conditions ("Xóa tất cả" from 2 chips) and, below `lg`, a "Bộ lọc (n)" button that opens the filters as a bottom sheet (`FilterDrawer`: real dialog, Esc / backdrop closes, Tab stays inside, focus returns, "Xem N sản phẩm" button). **Filters** (left, sticky from `lg`; collapsible groups): region as colour buttons, provinces with a quick search box (the list shows the first 6 provinces plus every ticked one with "Xem thêm N tỉnh" / "Thu gọn"; typing searches all of them; it only lists the provinces of the ticked regions, `provinceOptionsFor`), price with quick levels (under 100.000₫, 100.000–300.000₫, over 300.000₫) plus two number inputs ("Áp dụng khoảng giá"). Price logic is in `src/lib/priceFilter.ts`: `?price=under-100|100-300|over-300` or a custom `?price=min:max` in đồng (either side may be empty); old links `100-200` and `over-200` still work; anything else is ignored. **Product cards** (`CatalogProductCard`): big soft-cornered photo that zooms slightly on hover, province with a pin and a small region-coloured tag (below `sm`, in the two-column phone grid, the tag becomes a colour dot next to the pin, a long province name is cut with "…" and two lines are always reserved for the product name, so cards line up; a very long name takes a third line instead of being cut), stars only when the product has reviews, "Chỉ còn N" only when stock is ≤ `LOW_STOCK`, sold-out products get a dimmed photo, a "Hết hàng" label and a disabled button, the "Bán chạy" / "Top n bán chạy" (6 best sellers) or "Mới" badge (**only products the Admin added in the last 30 days**, counted in calendar days of Vietnam time including today, at most 6, newest first; it reads `Product.addedAt`, which only "Thêm sản phẩm" in Admin writes and editing keeps, never `createdAt`; sample products, later `seedBatches` and products saved before the field existed are never "Mới"; a best seller keeps its "Bán chạy" badge instead; logic in `productBadges`, `src/lib/products.ts`), and a compact outline add-to-cart button that fills on hover / focus (always outlined on phones); when the photo is narrow (two columns on a phone) "Top n bán chạy" shows as "Top n" so it does not cover the ♡ button. **Only the header has a search box.** Keyword, collection and filters live in the address (`?q=`, `?bo-suu-tap=`, `?region=`, `?province=` (both repeatable), `?price=`, `?sort=`), so F5, Back and shared links keep them. Empty result: a small illustration, "Không tìm thấy sản phẩm phù hợp", a button that drops only the keyword, and "Xóa bộ lọc", which clears the keyword, region, province, price and the chosen suggestion (the "Xóa bộ lọc" in the left column only resets region, province and price) |
 | `/san-pham/[id]` | Product detail: price, stock left ("Hết hàng" disables buying), stars, description, information, quantity, "Thêm vào giỏ hàng", "Mua ngay", ♡ wishlist, related products |
 | `/gio-hang` | Cart with a **tick box per product** and "Chọn tất cả": only ticked products are priced and bought, the others stay in the cart. Change quantity (never above the stock), remove, clear all, progress towards free shipping, a short `CHAOBAN` reminder for guests and customers without an order; checkout is blocked while a *ticked* line exceeds the stock |
-| `/thanh-toan` | Checkout, **login required** (a guest is sent to `/dang-nhap` and comes back here; the cart is kept; `placeOrder` refuses too). Only the ticked cart products; after the order only those leave the cart; "Mua ngay" on a product page ticks only that product. The customer chooses "Mua cho bản thân" (default address from the account, nothing to retype) or "Mua tặng người thân" (recipient form). 2-level address: province (34, after the 2025 merger) → ward typed by hand. COD or bank transfer with a **VietQR code** (amount and order code filled in). Optional free gift wrap. **Mã giảm giá** field (`CHAOBAN` for a first order and the customer's unused loyalty gift codes, each offered by a one-click "Áp dụng" line; shop codes, see below) |
-| `/dang-nhap` | Customer login. `?next=/path` returns to that page afterwards (only paths inside the site) |
+| `/thanh-toan` | Checkout, **login required** (a guest is sent to `/dang-nhap` and comes back here; the cart is kept; `placeOrder` refuses too). Only the ticked cart products; after the order only those leave the cart; "Mua ngay" on a product page ticks only that product. The customer chooses "Mua cho bản thân" (default address from the account, nothing to retype) or "Mua tặng người thân" (recipient form). 2-level address: province (34, after the 2025 merger) → ward typed by hand. COD or bank transfer with a **VietQR code** (amount and the order's own transfer content filled in; the box updates by itself when the money arrives, see below). Optional free gift wrap. **Mã giảm giá** field (`CHAOBAN` for a first order and the customer's unused loyalty gift codes, each offered by a one-click "Áp dụng" line; shop codes, see below) |
+| `/dang-nhap` | Customer login with email and password, or "Đăng nhập với Google". `?next=/path` returns to that page afterwards (only paths inside the site) |
 | `/dang-nhap-quan-tri` | Admin login (see "Admin login"): password checked on the server, Turnstile, increasing wait after wrong passwords. No link points to it from the shop. `?next=` only accepts paths under `/admin` |
-| `/dang-ky` | Registration with a Cloudflare Turnstile CAPTCHA, verified on the server (`/api/captcha/verify`). Also reads `?next=` |
+| `/dang-ky` | Registration with a Cloudflare Turnstile CAPTCHA, verified on the server (`/api/captcha/verify`), or with Google (no CAPTCHA). Also reads `?next=` |
 | `/tai-khoan` | My account, **one page per section**, the page content uses the full page width like the other pages, in cards (`AccountCard`): purchase history and favourites are one full-width card, the loyalty page is a stack of full-width cards, **Thông tin cá nhân** is two equal cards side by side from `lg` up (profile on the left, default delivery address on the right; stacked below `lg`), and **Đổi mật khẩu** is one narrow card (`max-w-xl`) centred on the page with a centred title. There is **no menu on the account pages**: when logged in, the name in the header is a button (click, not hover) that opens a drop-down with the 5 pages and "Đăng xuất" (`src/components/layout/AccountMenu.tsx`; the list of pages is `src/components/account/accountLinks.ts`), and the open page is highlighted there. A customer with a loyalty tier also gets a ring in the tier colour around the person icon (Kim cương twinkles, not with "reduce motion"), a tier label beside the name (from `sm` up) and, at the top of the drop-down, a link to the loyalty page with the tier and a thin bar to the next one (no bar at Kim cương); without a tier nothing is added. Each page has a small line "Tài khoản của tôi" and a large title with the section name. "Đăng xuất" signs out at once and goes to `/` (no confirmation, never through `/dang-nhap`: `useSignOutToHome` + the flag in `src/lib/signOut.ts`). All pages need a login (a guest is sent to `/dang-nhap` and comes back to the same page). This page is **Thông tin cá nhân**: profile and **default delivery address**. Old links `?tab=orders` / `?tab=wishlist` / `?tab=passport` redirect to the pages below |
-| `/tai-khoan/lich-su-mua-hang` | Purchase history: QR code again for unpaid transfers, cancel a pending order, star rating and comment for each product of a completed order |
+| `/tai-khoan/lich-su-mua-hang` | Purchase history: QR code again for transfers not fully paid (for the missing amount), cancel a pending order that has received no money, star rating and comment for each product of a completed order |
 | `/tai-khoan/yeu-thich` | **Sản phẩm yêu thích**: the products saved with ♡ (saved per account), shown with the `/san-pham` card (`CatalogProductCard`): two columns on phones, one below 360px |
 | `/tai-khoan/khach-hang-than-thiet` | "Khách hàng thân thiết": current tier, total spent, progress to the next tier, the three tiers with their benefits, and the gift codes received (used or not). The old address `/tai-khoan/ho-chieu` redirects here (`next.config.ts`) |
-| `/tai-khoan/doi-mat-khau` | Change password |
+| `/tai-khoan/doi-mat-khau` | Change password. An account created with Google has no password: the page says so instead of the form |
 | `/hop-qua` | "Hộp quà ba miền" (components in `src/components/gift`; the page title is an `sr-only` `h1`, like `/san-pham`, so the box starts right under the menu). **Top**: the same fine-line three-slot box with its lid ajar as on the homepage (`GiftBoxDrawing`); a filled slot shows the real photo of the product (click to change it, × to remove it) and the product drops into the slot (not with "reduce motion"); an empty slot is dashed with the region name. Beside it (under it below `lg`), **chips** for occasion and budget per item (optional; `?dip=` and `?ngan-sach=` pre-select them) and "Gợi ý ngẫu nhiên". The "any" chip ("Dịp nào cũng được" / "Không giới hạn") comes first. Below `md` each chip group is one sideways-scrolling row with faded edges (the chosen chip scrolls into view) and "Gợi ý ngẫu nhiên" is a dice icon beside "Dịp tặng", so the region tabs and the first cards show without scrolling at 390×844. Choosing a criterion fills the box with **one in-stock product per region, only among products matching EVERY chosen criterion** (best seller first). A region with no matching product keeps an **empty slot** marked "Chưa có món" with an explanation under the box (e.g. "Miền Trung chưa có món dưới 100.000₫ hợp dịp “Quà Tết”. Thử đổi ngân sách hoặc dịp tặng."); the box can then be added with the filled slots only. A chip that would leave all three regions empty is disabled ("Chưa có món", `hasAnyMatch`); if that state is still reached (e.g. a direct link such as `?dip=an-vat&ngan-sach=tren-200`), one sentence with "Bỏ ngân sách" / "Bỏ dịp tặng" appears under the box and the main button reads "Chưa có món phù hợp". "Gợi ý ngẫu nhiên" draws only from matching products (trying not to repeat the product already in the slot), or from any in-stock product when no criterion is chosen. **Picking**: one tab per region in the region colours of `/san-pham` (arrow keys work), each saying "Đã chọn" / "Chưa chọn" / "Chưa có món"; the cards are a compact toggle-button version of the product card (`GiftPickCard`; its accessible name switches between "Chọn … vào hộp" and "Bỏ … khỏi hộp"; old price struck through when on sale) with an orange border and a tick on the chosen one. Clicking a card puts the product in its region's slot; clicking the chosen card again removes it and the slot stays empty (an auto-filled product is not replaced). With criteria, a tab lists only matching products (plus the one in the slot), with a "Xem tất cả món miền này (N)" button; the other products then have a dimmed photo and "Ngoài ngân sách" / "Không thuộc dịp này", and can still be picked. **Summary**: from `lg` a sticky panel on the right (three items, total, free-shipping bar, "Thêm hộp quà vào giỏ"); below `lg` the free-shipping bar, total, three thumbnails and the button sit in a bar fixed to the bottom of the screen, and the item details stay under the list. Adding the box goes straight to the cart. Logic in `src/lib/giftBox.ts` |
 | `/tra-cuu-don-hang` | Order lookup without login: order code + phone number. Reads `?ma=` to pre-fill the order code (saved or shared links) |
 | `/thong-tin/[slug]` | Help and policy pages (content in `src/data/infoPages.ts`): buying guide, payment, FAQ, shipping, returns, privacy and terms |
@@ -169,7 +272,7 @@ exists only in that phone's browser. It does not appear in the Admin pages opene
 | `/admin/san-pham` | Admin: product list with stock, delete. A row of filter chips above the table ("Tất cả" and "Miền Bắc / Trung / Nam", each with its product count) and, once a region is chosen, a province select listing that region's provinces (with counts). The region of a product is decided **by its province of origin** (`regionOfProduct` in `src/lib/products.ts`, using `provincesByRegion` in `src/data/provinces.ts`, not the product's `region` field); a product whose province belongs to no region only shows under "Tất cả". The choice lives in the URL like on `/admin/don-hang`: `?mien=bac\|trung\|nam&tinh=<province>` (unknown values are ignored; changing the region resets the province); no match shows "Không có sản phẩm nào phù hợp" with a "Xóa bộ lọc" button. A search box above the chips (`?q=`, with a × button) matches the **name, province / origin and brand**, ignoring case and accents ("banh pia" finds "Bánh pía"; `matchesAdminProductSearch` in `src/lib/search.ts`) and combines with the region and province filters; the numbers on the chips and in the province select count the products matching the typed text, and a province with no match is greyed out and cannot be picked; "Xóa bộ lọc" clears the text as well; the "x/60 sản phẩm" line follows the result. There is no sorting or pagination on this page yet |
 | `/admin/san-pham/them` | Admin: add a product. The province must belong to the chosen region |
 | `/admin/san-pham/[id]/sua` | Admin: edit a product (same region / province rule). The stock is written only when the Admin changes the stock field; otherwise the current stock is kept, so an order placed meanwhile in another tab is not undone (the form says so when the stock has changed) |
-| `/admin/don-hang` | Admin: orders — details, change status ("Đã hủy" returns the goods to stock; "Hoàn thành" and "Đã hủy" are final, and a "Đang giao" order cannot go back to "Chờ xác nhận" / "Đã xác nhận": `statusChangeProblem` in `src/lib/orders.ts`), "Xác nhận đã nhận tiền" for bank transfers (not for cancelled orders), delete. A row of filter chips above the table ("Tất cả" and one chip per status with its count, plus "Chờ thanh toán" = bank transfers not yet paid, cancelled orders not counted); the filter lives in the URL like the one on `/san-pham` (`history.replaceState`): `?trang-thai=cho-xac-nhan\|da-xac-nhan\|dang-giao\|hoan-thanh\|da-huy`, `?thanh-toan=chua-thanh-toan` and `?khach=<user id>` (orders of one customer, shown as a removable chip; all can be combined); an unknown value or none shows everything. The dashboard donut, its legend and the "Chờ thanh toán" card link here with these parameters (`adminOrdersUrl`, `orderStatusFromSlug` in `src/lib/orders.ts`) |
+| `/admin/don-hang` | Admin: orders — details, change status ("Đã hủy" returns the goods to stock; "Hoàn thành" and "Đã hủy" are final, and a "Đang giao" order cannot go back to "Chờ xác nhận" / "Đã xác nhận": `statusChangeProblem` in `src/lib/orders.ts`), "Xác nhận đã nhận tiền" for bank transfers not fully paid (the manual fallback; not for cancelled orders), delete. Opening the page asks the server about the 50 newest orders with a transfer content; a row shows the amount received and still missing, an overpayment to return, or "Cần hoàn tiền" when money arrived for a cancelled order. A row of filter chips above the table ("Tất cả" and one chip per status with its count, plus "Chờ thanh toán" = bank transfers not yet fully paid, cancelled orders not counted); the filter lives in the URL like the one on `/san-pham` (`history.replaceState`): `?trang-thai=cho-xac-nhan\|da-xac-nhan\|dang-giao\|hoan-thanh\|da-huy`, `?thanh-toan=chua-thanh-toan` and `?khach=<user id>` (orders of one customer, shown as a removable chip; all can be combined); an unknown value or none shows everything. The dashboard donut, its legend and the "Chờ thanh toán" card link here with these parameters (`adminOrdersUrl`, `orderStatusFromSlug` in `src/lib/orders.ts`) |
 | `/admin/thong-ke` | Admin statistics, synced with the dashboard (same cards, `AdminSectionHeader`, `DonutChart`, `Sparkline`, medals, turmeric to terracotta palette; all hand-drawn SVG, no chart library). **Period filter** (7 / 30 / 90 days / Tất cả) as a segmented control, sticky at the top from `md` up, with the viewed date range and the previous period of the same length; kept in the URL as `?ky=7\|30\|90\|tat-ca` via `history.replaceState` (anything else = 30 days). Everything below follows it, by the Vietnam-time order date. **4 summary cards** (Doanh số, Số đơn, Sản phẩm đã bán, Giá trị trung bình mỗi đơn; every order but cancelled ones) with an icon, change against the previous period ("Tăng/Giảm N%") and a sparkline; "Tất cả" has no comparison and says why. **Sản phẩm bán chạy** (top 10, same card as "Bán chạy nhất" on the dashboard). **Đã bán theo miền**: donut of Bắc / Trung / Nam with quantity, percent and revenue. **Tỉnh bán chạy**: a grid of the 34 provinces (no geographic map) in three groups Bắc / Trung / Nam (`provincesByRegion` in `src/data/provinces.ts`), shaded in 5 steps by revenue (light turmeric to dark terracotta, legend included), unsold provinces grey with a dashed border, a tooltip (full name, revenue, quantity) on hover / focus, keyboard: Tab into the grid then arrow keys; next to it a "N/34" progress ring and the top 10 provinces by revenue; the long explanation sits behind the "i" button. Completed orders only; the **product's province of origin**, not the buyer's; revenue = price × quantity without shipping or order discount; products deleted from the shop go under "Không rõ xuất xứ" (not on the grid). **Khách hàng mua nhiều nhất** (top 10, completed orders, total paid; ties by orders, then name): rank medal, initial avatar, spend bar, orders / products / last purchase; the name opens `/admin/don-hang?khach=<id>` (that page filters by customer and shows a removable chip). **Chi tiết theo sản phẩm**: photo and region chip, small bars in "Đã bán" and "Doanh thu", sticky header row, light zebra rows, a name search (accent-insensitive, with a clear button), click a header to sort (applied to the whole list before the 10-row cut; the "Xem thêm N sản phẩm" state is kept), and "Tải CSV" (UTF-8 with BOM for Excel, exactly the filtered and sorted rows, file name with the date range). Logic: `salesOverview`, `periodSeries`, `regionBreakdown`, `provinceSales`, `provinceGrid`, `topSellers`, `customerStats`, `topCustomers` in `src/lib/stats.ts`; CSV in `src/lib/csv.ts` |
 | `/admin/nguoi-dung` | Admin: customer accounts — view, delete (there are no roles any more). Two extra columns, **"Số đơn hoàn thành"** and **"Tổng chi tiêu"** (all completed orders, not filtered by date), sortable by clicking the header together with "Ngày tạo" (same header component as the stats table, `SortableTh`); a "Hạng Bạc / Vàng / Kim cương" label next to the name shows the loyalty tier; the top 3 customers by spending get a small "Top 1/2/3" badge next to their name (same ranking as the stats page, only customers with at least one completed order). Logic: `customerStats`, `topCustomers` in `src/lib/stats.ts` |
 | `/admin/ma-giam-gia` | Admin: discount codes — create a code (percent, whole numbers only, with optional cap, fixed amount, or free shipping; optional minimum subtotal and total number of uses), see how many orders used it, turn off, delete. The system codes (`HANGBAC`, `HANGVANG`, `HANGKIMCUONG` and `CHAOBAN`) are listed read-only with their usage count and cannot be created again; the retired names `HANHTRINH50` and `HOCHIEU50` cannot be created either |
@@ -278,15 +381,14 @@ read from `localStorage`. This avoids hydration errors, because the server has n
   not shipped yet) or deleting an order that was not shipped puts them back. If the order cannot be saved after the stock was
   changed, the stock is put back and an error is shown (`saveStockAndOrders` in `StoreContext`). A product at 0 shows "Hết hàng" and cannot be added
   to the cart. ⚠️ The stock lives in the browser like everything else: real stock needs a backend that updates it in a transaction.
-- **Customers cancel** their own order only while it is "Chờ xác nhận" (`customerCanCancel` in `src/lib/orders.ts`), from
+- **Customers cancel** their own order only while it is "Chờ xác nhận" and no money has been received for it, not even part
+  (`customerCanCancel` in `src/lib/orders.ts`), from
   "Lịch sử mua hàng" or from the order lookup (code + phone). Once the shop confirms it, only the Admin can cancel it. The goods go
   back to stock, a coupon used on it can be used again, and the Admin sees "Khách tự hủy" (`Order.cancelledByCustomer`).
-- **Bank transfer (temporary):** the QR code follows the VietQR standard, so banking apps fill in the amount and the order code. The
-  order stays "Chờ thanh toán" until an Admin presses "Xác nhận đã nhận tiền" (a cancelled order that was never paid shows no
-  payment status and cannot be confirmed). Automatic confirmation needs a backend receiving a
-  payment webhook (planned: PayOS — check the signature, match order code and amount, never confirm the same payment twice).
-  An order whose total is 0₫ has nothing to transfer: it is saved as "Đã thanh toán" and shows no QR code (`vietQrPayload`
-  refuses an amount ≤ 0).
+- **Bank transfer:** the QR code follows the VietQR standard, so banking apps fill in the amount and the transfer content.
+  Payment states are "Chờ thanh toán", "Thanh toán một phần" and "Đã thanh toán"; the rules are in `src/lib/payments.ts`
+  (see "Small backend" below). An order whose total is 0₫ has nothing to transfer: it is saved as "Đã thanh toán" and shows
+  no QR code (`vietQrPayload` refuses an amount ≤ 0).
 - **CAPTCHA limitation:** the Turnstile token is verified on the server, but the account itself is still created in `localStorage`,
   so a determined bot could skip the check. With a backend, the registration API must verify the token itself.
 - **Voice search** (microphone button inside the header search box, `src/hooks/useVoiceSearch.ts`): uses the browser's own Web
@@ -313,7 +415,7 @@ read from `localStorage`. This avoids hydration errors, because the server has n
 - **Buying requires an account.** Browsing and adding to the cart work for guests (the cart is saved in the browser and survives the login);
   `/thanh-toan` and `placeOrder` need a logged-in customer, so every new order has a `userId`. Orders saved before this rule
   (guest orders) and orders of deleted accounts have `userId: null` and show as "Khách vãng lai" in Admin.
-- Order lookup only finds orders saved in the same browser (there is no server).
+- Order lookup only finds orders saved in the same browser (orders are not stored on a server).
 - **Reviews** can only be written by a logged-in customer who has a **completed** order containing that product (one review
   per customer per product; writing again replaces it). The author or an Admin can delete a review. There are no sample
   reviews: products show five empty stars and "Chưa có đánh giá" until someone reviews them. "Đã bán" counts the quantities in

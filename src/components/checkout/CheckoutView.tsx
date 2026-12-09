@@ -30,7 +30,6 @@ import {
   validateCheckout,
   type CheckoutErrors,
   type CheckoutFields,
-  paymentStatusOf,
 } from "@/lib/orders";
 import { keepLastWords } from "@/lib/text";
 import { isValidPhone } from "@/lib/validation";
@@ -592,9 +591,9 @@ export default function CheckoutView() {
             .
           </p>
         )}
-        {paymentStatusOf(placedOrder) === "UNPAID" && (
+        {placedOrder.paymentMethod === "BANK_TRANSFER" && placedOrder.total > 0 && (
           <div className="mx-auto mt-6 max-w-[40rem]">
-            <BankTransferQR orderCode={placedOrder.code} amount={placedOrder.total} />
+            <BankTransferQR orderCode={placedOrder.code} />
           </div>
         )}
         <div className="mt-6 flex flex-wrap justify-center gap-3">

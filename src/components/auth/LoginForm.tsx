@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import { btnBase, btnPrimary } from "@/components/ui/buttons";
 import LoadingState from "@/components/ui/LoadingState";
 import { useStore } from "@/context/StoreContext";
@@ -132,6 +133,8 @@ export default function LoginForm({ next }: { next?: string }) {
           {loginError}
         </p>
       )}
+
+      <GoogleSignInButton text="signin_with" remember={remember} />
 
       <p className="text-center text-ink-muted">
         Chưa có tài khoản?{" "}
