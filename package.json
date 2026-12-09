@@ -2,7 +2,7 @@
   "name": "tuantustore-frontend",
   "version": "1.0.0",
   "private": true,
-  "description": "TuanTuStore — Front-end cho website cửa hàng bán đặc sản ba miền (Next.js + localStorage, không có backend)",
+  "description": "TuanTuStore — Front-end cho website cửa hàng bán đặc sản ba miền (Next.js + localStorage, backend nhỏ: route API + Redis)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -12,6 +12,8 @@
     "admin:hash": "node scripts/hash-admin-password.mjs"
   },
   "dependencies": {
+    "@upstash/redis": "1.41.1",
+    "google-auth-library": "11.4.0",
     "next": "16.3.8",
     "qrcode": "1.5.4",
     "react": "19.3.0",

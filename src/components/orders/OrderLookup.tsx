@@ -20,6 +20,7 @@ import {
   paymentStatusLabels,
   customerCanCancel,
   paymentStatusOf,
+  isAwaitingPayment,
   samePhone,
 } from "@/lib/orders";
 import { isValidPhone } from "@/lib/validation";
@@ -131,7 +132,7 @@ export default function OrderLookup({ initialCode = "" }: { initialCode?: string
           <div className="rounded-xl border border-line bg-surface px-6 py-10 text-center">
             <p className="font-semibold text-ink">Không tìm thấy đơn hàng</p>
             <p className="mx-auto mt-2 max-w-[32rem] text-ink-muted">
-              Hãy kiểm tra lại mã đơn và số điện thoại. Lưu ý: bản demo không có máy chủ, nên chỉ tra cứu được đơn đã đặt trên
+              Hãy kiểm tra lại mã đơn và số điện thoại. Lưu ý: đơn hàng không được lưu trên máy chủ, nên chỉ tra cứu được đơn đã đặt trên
               chính trình duyệt này.
             </p>
             <p className="mt-4 text-ink-muted">
@@ -183,10 +184,11 @@ function OrderDetails({ order, phone }: { order: Order; phone: string }) {
         </div>
       </div>
 
-      {/* Đơn chuyển khoản chưa thanh toán: hiện lại mã QR để khách chuyển */}
-      {paymentStatus === "UNPAID" && order.status !== "CANCELLED" && (
+      {/* Đơn chuyển khoản chưa đủ tiền: hiện lại mã QR (đúng phần còn thiếu); khung này tự hỏi server.
+          Đã trả qua chuyển khoản tự động thì báo thành công. */}
+      {(isAwaitingPayment(order) || Boolean(order.transfers && paymentStatus === "PAID")) && (
         <div className="mt-6">
-          <BankTransferQR orderCode={order.code} amount={order.total} />
+          <BankTransferQR orderCode={order.code} />
         </div>
       )}
 

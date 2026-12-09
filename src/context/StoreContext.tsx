@@ -10,7 +10,8 @@
 // 3. Mỗi thao tác bên dưới đều LƯU danh sách mới vào localStorage trước, rồi mới cập nhật state React.
 //    Nếu trình duyệt từ chối lưu, state không đổi và thao tác trả về một thông báo lỗi.
 //
-// Đây là mô phỏng front-end: không có server, và các kiểm tra "bảo mật" chỉ dành cho bản demo.
+// Dữ liệu cửa hàng chỉ ở trình duyệt, và các kiểm tra "bảo mật" chỉ dành cho bản demo. Server chỉ làm vài việc nhỏ:
+// CAPTCHA, đăng nhập quản trị, nhận webhook chuyển khoản và kiểm tra đăng nhập Google.
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import CartToast, { type Toast } from "@/components/ui/CartToast";
 import StorageNotice from "@/components/ui/StorageNotice";
@@ -19,6 +20,7 @@ import { MAX_QUANTITY, cleanQuantity, getCartLines, maxOrderable, selectedLines 
 import { applyCodes, isSystemCode, type AppliedCodes } from "@/lib/coupons";
 import { customerCanCancel, formatOrderCode, isNotShipped, orderNumberFromCode, samePhone, statusChangeProblem, type CheckoutFields } from "@/lib/orders";
 import { isSamePassword } from "@/lib/password";
+import { applyTransfers, makePaymentRef } from "@/lib/payments";
 import { createProductId, editedProduct, type ProductInput } from "@/lib/products";
 import {
   STORAGE_KEYS,
@@ -36,7 +38,7 @@ import {
 import { normalizeEmail, normalizePhone, type RegisterValues } from "@/lib/validation";
 import { MAX_COMMENT_LENGTH, reviewEligibility } from "@/lib/reviews";
 import { cleanAddress, validateAddress } from "@/lib/address";
-import type { CartItem, Coupon, SavedAddress, Order, OrderItem, OrderStatus, PaymentMethod, Product, Review, User } from "@/types";
+import type { CartItem, Coupon, GoogleProfile, SavedAddress, Order, OrderItem, OrderStatus, PaymentMethod, PaymentTransfer, Product, Review, User } from "@/types";
 
 // Kết quả mà mọi thao tác trả về. `field` cho biết thông báo thuộc về ô nhập nào (nếu có).
 export type ActionResult = { ok: true } | { ok: false; message: string; field?: string };
@@ -110,6 +112,8 @@ type StoreValue = {
   // Tài khoản
   register: (values: RegisterValues) => ActionResult;
   login: (email: string, password: string, remember: boolean) => ActionResult;
+  // profile đã được server kiểm tra (/api/auth/google). Email đã có tài khoản thì vào tài khoản đó, chưa có thì tạo mới.
+  loginWithGoogle: (profile: GoogleProfile, remember: boolean) => ActionResult;
   logout: () => void;
   // address: có = lưu luôn địa chỉ mặc định (trang thanh toán, lần đầu "Mua cho bản thân")
   updateProfile: (fullName: string, phone: string, address?: SavedAddress) => ActionResult;
@@ -122,7 +126,9 @@ type StoreValue = {
   updateOrderStatus: (code: string, status: OrderStatus) => ActionResult;
   // Khách tự hủy đơn còn "Chờ xác nhận". Chủ đơn: tài khoản đã đặt, hoặc (khách tra cứu đơn) đúng số điện thoại đặt hàng.
   cancelOrderByCustomer: (code: string, phone?: string) => ActionResult;
-  // TẠM THỜI: Admin xác nhận đã nhận chuyển khoản (khi có backend, webhook PayOS làm việc này)
+  // Ghi các lần chuyển khoản mà server nhận được cho nội dung `ref` (gọi từ usePaymentCheck, không cần quyền admin)
+  recordTransfers: (ref: string, transfers: PaymentTransfer[]) => ActionResult;
+  // Admin xác nhận tay đã nhận chuyển khoản: phương án dự phòng khi webhook không báo
   confirmPayment: (code: string) => ActionResult;
   deleteOrder: (code: string) => ActionResult;
 
@@ -410,7 +416,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   // Tạo tài khoản khách hàng và đăng nhập luôn. Mọi tài khoản trong localStorage đều là khách hàng (không có vai trò quản trị).
   function register(values: RegisterValues): ActionResult {
     const email = normalizeEmail(values.email);
-    if (users.some((user) => user.email === email)) return fail("Email này đã được đăng ký", "email");
+    const taken = users.find((user) => user.email === email);
+    if (taken) return fail(taken.password ? "Email này đã được đăng ký" : "Email này đã đăng ký bằng Google. Hãy bấm đăng nhập với Google.", "email");
 
     const user: User = {
       id: createId("u"),
@@ -436,6 +443,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (!user || !isSamePassword(password, user.password)) return fail(WRONG_LOGIN);
 
     if (!saveCurrentUserId(user.id, remember)) return fail(SAVE_ERROR);
+    setCurrentUserId(user.id);
+    return OK;
+  }
+
+  // Tìm theo mã định danh Google trước, rồi theo email. Tài khoản mới không có mật khẩu.
+  function loginWithGoogle(profile: GoogleProfile, remember: boolean): ActionResult {
+    const email = normalizeEmail(profile.email);
+    const existing = users.find((u) => u.googleSub === profile.sub) ?? users.find((u) => u.email === email);
+    const google = { googleSub: profile.sub, picture: profile.picture };
+    const user: User = existing
+      ? { ...existing, ...google }
+      : { id: createId("u"), name: profile.name, email, phone: "", createdAt: new Date().toISOString(), ...google };
+    const nextUsers = existing ? users.map((u) => (u.id === user.id ? user : u)) : [...users, user];
+    const saved = saveAll([
+      [() => saveUsers(nextUsers), () => saveUsers(users)],
+      [() => saveCurrentUserId(user.id, remember), () => {}],
+    ]);
+    if (!saved) return fail(SAVE_ERROR);
     setCurrentUserId(user.id);
     return OK;
   }
@@ -469,6 +494,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   function changePassword(currentPassword: string, newPassword: string): ActionResult {
     if (!currentUser) return fail("Vui lòng đăng nhập lại.");
+    if (!currentUser.password) return fail("Tài khoản này đăng nhập bằng Google, không có mật khẩu.");
     if (!isSamePassword(currentPassword, currentUser.password)) {
       return fail("Mật khẩu hiện tại không đúng", "currentPassword");
     }
@@ -533,6 +559,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       paymentMethod,
       // Đơn chuyển khoản 0₫: không có gì để chuyển, nên không chờ thanh toán (và không có mã QR)
       ...(paymentMethod === "BANK_TRANSFER" ? { paymentStatus: totals.total > 0 ? ("UNPAID" as const) : ("PAID" as const) } : {}),
+      ...(paymentMethod === "BANK_TRANSFER" && totals.total > 0 ? { paymentRef: makePaymentRef(lastNumber + 1) } : {}),
       status: "PENDING",
       items,
       subtotal: totals.subtotal,
@@ -547,7 +574,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
 
     // Trừ kho, lưu đơn, rồi bỏ các món ĐÃ MUA khỏi giỏ (món chưa tick vẫn còn). Bước nào lỗi thì đặt lại các bước trước.
-    // TẠM THỜI (chưa có backend): kho chỉ đúng trên trình duyệt này. Kho thật cần server trừ kho trong một giao dịch.
+    // TẠM THỜI (kho không lưu ở server): kho chỉ đúng trên trình duyệt này. Kho thật cần server trừ kho trong một giao dịch.
     const bought = new Set(lines.map((line) => line.product.id));
     const saved = saveStockAndOrders(changeStock(products, items, -1), [...orders, order], [
       () => saveCart(cart.filter((item) => !bought.has(item.productId))),
@@ -579,11 +606,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const isOwner = (currentUser !== null && order.userId === currentUser.id) || (phone !== undefined && samePhone(order.phone, phone));
     if (!isOwner) return fail(NO_PERMISSION);
     if (order.status === "CANCELLED") return fail("Đơn này đã được hủy.");
+    if (order.status === "PENDING" && !customerCanCancel(order)) {
+      return fail("Cửa hàng đã nhận tiền của đơn này nên không thể tự hủy. Vui lòng liên hệ cửa hàng.");
+    }
     if (!customerCanCancel(order)) {
       return fail("Cửa hàng đã xác nhận đơn này nên không thể hủy nữa. Cần thay đổi, vui lòng liên hệ cửa hàng.");
     }
     const next = orders.map((item) => (item.code === code ? { ...item, status: "CANCELLED" as const, cancelledByCustomer: true as const } : item));
     return saveStockAndOrders(changeStock(products, order.items, +1), next) ? OK : fail(SAVE_ERROR);
+  }
+
+  function recordTransfers(ref: string, transfers: PaymentTransfer[]): ActionResult {
+    // Đọc bản mới nhất trong storage: hàm này được gọi sau khi chờ server, state lúc gọi có thể đã cũ
+    const current = readJSON<Order[]>(STORAGE_KEYS.orders) ?? orders;
+    const order = current.find((item) => item.paymentRef === ref);
+    if (!order) return fail("Đơn hàng này không còn tồn tại.");
+    const updated = applyTransfers(order, transfers);
+    if (updated === order) return OK;
+    return saveOrders(current.map((item) => (item === order ? updated : item))) ? OK : fail(SAVE_ERROR);
   }
 
   function confirmPayment(code: string): ActionResult {
@@ -764,6 +804,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         clearCart,
         register,
         login,
+        loginWithGoogle,
         logout,
         updateProfile,
         changePassword,
@@ -771,6 +812,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         placeOrder,
         updateOrderStatus,
         cancelOrderByCustomer,
+        recordTransfers,
         confirmPayment,
         deleteOrder,
         submitReview,

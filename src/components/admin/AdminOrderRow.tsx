@@ -16,6 +16,7 @@ import {
   paymentStatusOf,
   statusChangeProblem,
 } from "@/lib/orders";
+import { adminPaymentNote, paymentSummary } from "@/lib/payments";
 import type { Order, OrderStatus } from "@/types";
 
 const selectStyle =
@@ -28,6 +29,13 @@ export default function AdminOrderRow({ order, accountText }: { order: Order; ac
   const paymentStatus = paymentStatusOf(order);
   const [isOpen, setIsOpen] = useState(false);
   const [selected, setSelected] = useState<OrderStatus>(order.status);
+  // Trạng thái đơn đổi từ ngoài (tiền về qua webhook): ô chọn theo trạng thái mới, để "Cập nhật" không kéo đơn lùi lại
+  const [shownStatus, setShownStatus] = useState(order.status);
+  if (order.status !== shownStatus) {
+    setShownStatus(order.status);
+    setSelected(order.status);
+  }
+  const paymentNote = adminPaymentNote(order);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   function handleSaveStatus() {
@@ -41,12 +49,12 @@ export default function AdminOrderRow({ order, accountText }: { order: Order; ac
     setMessage(result.ok ? { ok: true, text: "Đã cập nhật trạng thái." } : { ok: false, text: result.message });
   }
 
-  // TẠM THỜI (chưa có backend): Admin xem sao kê ngân hàng, thấy khoản tiền đúng số tiền + nội dung mã đơn thì bấm xác nhận.
-  // Khi có backend, webhook PayOS tự làm bước này.
+  // Phương án dự phòng khi webhook không báo: Admin xem sao kê, thấy đủ tiền đúng nội dung thì bấm xác nhận
   function handleConfirmPayment() {
-    if (!window.confirm(`Xác nhận đã nhận ${formatVND(order.total)} cho đơn ${order.code}?`)) return;
+    const { received } = paymentSummary(order);
+    const note = received > 0 ? ` (hệ thống mới ghi nhận ${formatVND(received)})` : "";
+    if (!window.confirm(`Xác nhận đã nhận đủ ${formatVND(order.total)} cho đơn ${order.code}${note}?`)) return;
     const result = confirmPayment(order.code);
-    if (result.ok) setSelected(order.status === "PENDING" ? "CONFIRMED" : order.status);
     setMessage(result.ok ? { ok: true, text: "Đã xác nhận thanh toán." } : { ok: false, text: result.message });
   }
 
@@ -70,6 +78,13 @@ export default function AdminOrderRow({ order, accountText }: { order: Order; ac
     ...(paymentStatus
       ? [["Trạng thái thanh toán", paymentStatus === "PAID" && order.paidAt ? `${paymentStatusLabels.PAID} (${formatDate(order.paidAt)})` : paymentStatusLabels[paymentStatus]]]
       : []),
+    ...(order.paymentMethod === "BANK_TRANSFER" && order.total > 0 ? [["Nội dung chuyển khoản", order.paymentRef ?? order.code]] : []),
+    ...(order.transfers
+      ? [
+          ["Đã nhận tự động", `${formatVND(paymentSummary(order).received)} (${order.transfers.map((item) => `${formatVND(item.amount)} ngày ${formatDate(item.at)}`).join("; ")})`],
+        ]
+      : []),
+    ...(paymentNote ? [["Lưu ý", paymentNote]] : []),
     ["Tài khoản", accountText],
     ...(order.cancelledByCustomer ? [["Hủy đơn", "Khách tự hủy khi đơn còn chờ xác nhận"]] : []),
   ];
@@ -91,6 +106,7 @@ export default function AdminOrderRow({ order, accountText }: { order: Order; ac
           <div className="flex flex-col items-start gap-1">
             <OrderStatusBadge status={order.status} />
             <PaymentStatusBadge order={order} />
+            {paymentNote && <span className="max-w-[14rem] text-xs font-semibold text-sale">{paymentNote}</span>}
           </div>
         </td>
         <td className={td}>
@@ -180,7 +196,7 @@ export default function AdminOrderRow({ order, accountText }: { order: Order; ac
                 >
                   Cập nhật
                 </button>
-                {paymentStatus === "UNPAID" && (
+                {(paymentStatus === "UNPAID" || paymentStatus === "PARTIAL") && (
                   <button type="button" onClick={handleConfirmPayment} className={`${actionButton} border-primary text-primary hover:bg-primary-soft`}>
                     Xác nhận đã nhận tiền
                   </button>

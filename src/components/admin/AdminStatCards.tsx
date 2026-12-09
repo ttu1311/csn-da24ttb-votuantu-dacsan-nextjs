@@ -8,6 +8,7 @@ import Icon, { type IconName } from "@/components/ui/Icon";
 import { useStore } from "@/context/StoreContext";
 import { formatVND } from "@/lib/format";
 import { adminOrdersUrl, isAwaitingPayment } from "@/lib/orders";
+import { paymentSummary } from "@/lib/payments";
 import { SPARK_DAYS, TREND_DAYS, soldOutProducts, trendSummary } from "@/lib/stats";
 
 // Ô tròn màu nhạt chứa icon (cùng bộ icon với menu admin)
@@ -102,7 +103,7 @@ export default function AdminStatCards() {
   const cancelled = orders.filter((order) => order.status === "CANCELLED").length;
   // Đơn chuyển khoản chưa nhận tiền (đơn đã hủy thì thôi)
   const unpaid = orders.filter(isAwaitingPayment);
-  const unpaidTotal = unpaid.reduce((sum, order) => sum + order.total, 0);
+  const unpaidTotal = unpaid.reduce((sum, order) => sum + paymentSummary(order).remaining, 0); // chỉ phần còn thiếu
   const soldOut = soldOutProducts(products).length;
 
   const revenueTrend = trendSummary(orders, (order) => (order.status === "COMPLETED" ? order.total : 0));

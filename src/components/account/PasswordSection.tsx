@@ -11,7 +11,7 @@ const fieldOrder = ["currentPassword", "newPassword", "confirmPassword"] as cons
 
 // Đổi mật khẩu (mô phỏng) của người đang đăng nhập trong localStorage
 export default function PasswordSection() {
-  const { changePassword } = useStore();
+  const { changePassword, currentUser } = useStore();
   const [values, setValues] = useState<PasswordValues>(emptyForm);
   const [errors, setErrors] = useState<PasswordErrors>({});
   const [formMessage, setFormMessage] = useState(""); // lỗi không thuộc về một ô nào
@@ -44,6 +44,20 @@ export default function PasswordSection() {
     } else {
       setFormMessage(result.message);
     }
+  }
+
+  // Tài khoản tạo bằng Google không có mật khẩu ở website này: không có gì để đổi
+  if (currentUser && !currentUser.password) {
+    return (
+      <div className="space-y-3 text-center text-ink">
+        <p>Tài khoản của bạn đăng nhập bằng Google nên không có mật khẩu ở website này.</p>
+        <p>
+          <a href="https://myaccount.google.com/security" target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-4">
+            Quản lý mật khẩu tại tài khoản Google
+          </a>
+        </p>
+      </div>
+    );
   }
 
   return (
