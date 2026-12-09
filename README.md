@@ -136,7 +136,7 @@ drawn with SVG, CSS and one canvas (no images).
   The snowflake button at the bottom left turns it off or on and the choice is remembered (`tuantustore-snow`). With
   "reduce motion" there is no snow, no button and no twinkling.
 - In the header, a logged-in customer gets a Santa hat and a pine wreath around the person icon (with or without a loyalty
-  tier) and, from `sm` up, a velvet-red tier label with snow on it, instead of the tier ring; it goes back after the season.
+  tier) and, from `sm` up, a velvet-red tier label with snow on it, instead of the tier ring; a guest's person icon wears just the hat. It goes back after the season.
 - A string of lights under the header; on the homepage banner lights, a pine sprig, twinkling stars and a snow drift.
 - A season greeting at the top of the Admin dashboard.
 

@@ -4,8 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import AccountMenu from "@/components/layout/AccountMenu";
+import { FestiveGuestIcon } from "@/components/season/FestiveAccount";
 import Icon from "@/components/ui/Icon";
 import { useStore } from "@/context/StoreContext";
+import { useSeason } from "@/hooks/useSeason";
 import { getCartLines } from "@/lib/cart";
 import { loyaltyStatus } from "@/lib/loyalty";
 import { endSignOut } from "@/lib/signOut";
@@ -18,6 +20,7 @@ const iconButton =
 export default function HeaderActions() {
   const { isReady, currentUser, cart, products, orders } = useStore();
   const pathname = usePathname();
+  const festive = useSeason() === "christmas";
 
   // Đăng xuất chủ động xong khi đường dẫn đã thực sự là "/": tắt cờ để RequireLogin lại làm việc bình thường (src/lib/signOut.ts).
   // Header luôn có mặt ở mọi trang cửa hàng nên đây là chỗ theo dõi đường dẫn.
@@ -33,12 +36,13 @@ export default function HeaderActions() {
   return (
     <div className="ml-auto flex items-center gap-2 max-[359px]:gap-0.5 lg:ml-0">
       {/* Đã đăng nhập: biểu tượng tài khoản kèm TÊN, để khách và Admin biết mình đang đăng nhập; bấm vào xổ xuống menu tài khoản
-          (AccountMenu). Chưa đăng nhập: chỉ có biểu tượng, bấm vào mở trang đăng nhập. */}
+          (AccountMenu). Chưa đăng nhập: chỉ có biểu tượng, bấm vào mở trang đăng nhập (mùa Giáng sinh biểu tượng đội mũ;
+          chờ isReady để khách đã đăng nhập không thấy mũ này chớp lên lúc đang tải). */}
       {isReady && currentUser ? (
         <AccountMenu name={currentUser.name} loyalty={loyaltyStatus(orders, currentUser.id)} />
       ) : (
         <Link href="/dang-nhap" aria-label="Đăng nhập" className={iconButton}>
-          <Icon name="user" size={24} />
+          {isReady && festive ? <FestiveGuestIcon /> : <Icon name="user" size={24} />}
         </Link>
       )}
       <Link

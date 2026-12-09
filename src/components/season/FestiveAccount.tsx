@@ -17,6 +17,32 @@ function needles(offset: number, length: number) {
 const outerNeedles = needles(0, 4);
 const lightNeedles = needles(8, 3);
 
+// Mũ Giáng sinh, hơi nghiêng (vẽ trong hệ tọa độ 40 × 40 của vòng hoa: vành mũ quanh điểm (20, 15))
+function SantaHat() {
+  return (
+    <g transform="rotate(-14 20 14)">
+      <path d="M13 14.5C13.500 6 19 1.500 25 2.500c3.500.6 6 3 7 5.500l-4.500.5c-1.200 1.500-.9 4-.5 6Z" className="fill-xmas-red stroke-xmas-velvet" strokeWidth="0.7" strokeLinejoin="round" />
+      <rect x="11.5" y="13" width="17" height="4.4" rx="2.2" className="fill-white stroke-xmas-frost" strokeWidth="0.8" />
+      <circle cx="32" cy="9" r="3" className="fill-white stroke-xmas-frost" strokeWidth="0.8" />
+    </g>
+  );
+}
+
+// Khách chưa đăng nhập: biểu tượng người như thường, chỉ thêm chiếc mũ (không vòng hoa, không nhãn).
+// Mũ tràn ra ngoài khung 24px nên nút và header giữ nguyên kích thước.
+export function FestiveGuestIcon() {
+  return (
+    <span aria-hidden="true" className="relative inline-flex">
+      <Icon name="user" size={24} />
+      <svg viewBox="0 0 24 24" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
+        <g transform="translate(12 3.8) scale(0.85) translate(-20 -15.2)">
+          <SantaHat />
+        </g>
+      </svg>
+    </span>
+  );
+}
+
 // Điện thoại: nhỏ hơn và có lề âm để chỉ chiếm đúng 24px như biểu tượng thường (header không rớt thêm hàng; 640–767px cũng vậy).
 // Mũ và nơ được phép tràn ra ngoài khung, nên header không cao thêm.
 export function FestiveAvatar() {
@@ -59,12 +85,7 @@ export function FestiveAvatar() {
         <circle cx="20" cy="36.500" r="2" />
       </g>
 
-      {/* Mũ Giáng sinh, hơi nghiêng */}
-      <g transform="rotate(-14 20 14)">
-        <path d="M13 14.5C13.500 6 19 1.500 25 2.500c3.500.6 6 3 7 5.500l-4.500.5c-1.200 1.500-.9 4-.5 6Z" className="fill-xmas-red stroke-xmas-velvet" strokeWidth="0.7" strokeLinejoin="round" />
-        <rect x="11.5" y="13" width="17" height="4.4" rx="2.2" className="fill-white stroke-xmas-frost" strokeWidth="0.8" />
-        <circle cx="32" cy="9" r="3" className="fill-white stroke-xmas-frost" strokeWidth="0.8" />
-      </g>
+      <SantaHat />
     </svg>
   );
 }
