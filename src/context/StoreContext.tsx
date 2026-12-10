@@ -69,8 +69,6 @@ type StoreValue = {
   productViews: Record<string, number>; // id sản phẩm -> số lần trang chi tiết được mở (trên trình duyệt này)
   wishlist: string[]; // id các sản phẩm yêu thích của người đang đăng nhập (rỗng khi chưa đăng nhập)
   currentUser: User | null;
-  snowEnabled: boolean; // khách có để tuyết rơi (giao diện Giáng sinh) hay không; mặc định có
-  setSnowEnabled: (enabled: boolean) => void;
 
   // Quản trị viên KHÔNG phải một tài khoản trong localStorage: "là admin" nghĩa là trình duyệt có cookie phiên quản trị hợp lệ,
   // do server cấp ở /dang-nhap-quan-tri và kiểm tra qua /api/admin/session (xem src/lib/adminSession.ts).
@@ -166,7 +164,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [productViews, setProductViews] = useState<Record<string, number>>({});
   const [wishlists, setWishlists] = useState<Record<string, string[]>>({});
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  const [snowEnabled, setSnowState] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [storageBlocked, setStorageBlocked] = useState(false); // trình duyệt không cho lưu: hiện StorageNotice
   const [toast, setToast] = useState<Toast | null>(null);
@@ -208,7 +205,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setProductViews(data.productViews);
       setWishlists(data.wishlists);
       setCurrentUserId(data.currentUserId);
-      setSnowState(data.snowEnabled);
     }
 
     function checkStorage() {
@@ -678,12 +674,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return OK;
   }
 
-  // ---------- Giao diện theo mùa ----------
-
-  function setSnowEnabled(enabled: boolean) {
-    if (!persist(STORAGE_KEYS.snow, enabled, setSnowState)) showError(SAVE_ERROR);
-  }
-
   // ---------- Lượt xem sản phẩm ----------
 
   function recordView(productId: string) {
@@ -784,8 +774,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         productViews,
         wishlist,
         currentUser,
-        snowEnabled,
-        setSnowEnabled,
         isAdmin,
         refreshAdminSession,
         adminLogout,

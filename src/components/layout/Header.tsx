@@ -3,7 +3,6 @@ import HeaderSearch from "@/components/layout/HeaderSearch";
 import SameRouteLink from "@/components/layout/SameRouteLink";
 import MainNav from "@/components/layout/MainNav";
 import Logo from "@/components/brand/Logo";
-import HeaderLights from "@/components/season/HeaderLights";
 
 // Phần đầu của mọi trang cửa hàng: logo, tìm kiếm, biểu tượng tài khoản + giỏ hàng, và menu chính.
 // Mục menu nào sáng lên do MainNav quyết định, dựa vào địa chỉ của trang.
@@ -26,8 +25,6 @@ export default function Header() {
       </div>
 
       <MainNav />
-
-      <HeaderLights />
     </header>
   );
 }

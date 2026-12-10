@@ -26,13 +26,6 @@
     --c-gold-light: 226 182 92; /* #E2B65C */
     --c-sale: 190 18 60; /* #BE123C — giảm giá, lỗi: đỏ hồng, lệch hẳn sắc với nút (6,3:1) */
 
-    /* Điểm nhấn Giáng sinh (chỉ dùng cho hình trang trí theo mùa, src/components/season) */
-    --c-xmas-red: 185 28 28; /* #B91C1C */
-    --c-xmas-pine: 21 94 67; /* #155E43 — chữ trắng trên nền này 7,7:1 */
-    --c-xmas-ice: 148 184 219; /* #94B8DB — viền tuyết đọng, bóng đèn, chấm tuyết li ti */
-    --c-xmas-frost: 111 138 168; /* #6F8AA8 — viền xám xanh rất mảnh của bông tuyết và các mảng trắng, để thấy được trên nền trắng */
-    --c-xmas-velvet: 136 19 32; /* #881320 — đỏ nhung (nhãn hạng ở header); chữ trắng 6,4:1 trở lên cả dải */
-
     /* Hạng "Khách hàng thân thiết": MỘT bộ màu dùng chung cho header, trang tài khoản và Admin (src/components/ui/tierStyles.ts).
        -fill: nền nhãn; -ink: chữ trên nền đó, đạt 4,5:1 ở cả hai đầu dải màu; -ring: vòng quanh biểu tượng ở header. */
     --tier-silver-fill: linear-gradient(to bottom right, #f1f3f5, #d5dae1);
@@ -64,11 +57,6 @@
     html.has-gift-bar body {
       padding-bottom: var(--bottom-bar);
     }
-  }
-
-  /* Nút tắt / bật tuyết nằm ở góc dưới trái: chừa chỗ ở cuối trang để nó không che chữ của Footer */
-  html.has-snow-toggle footer {
-    padding-bottom: 3.5rem;
   }
 
   body {

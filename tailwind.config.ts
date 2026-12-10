@@ -22,7 +22,6 @@ const config: Config = {
         brown: { DEFAULT: "rgb(var(--c-brown) / <alpha-value>)", soft: "rgb(var(--c-brown-soft) / <alpha-value>)" },
         gold: { DEFAULT: "rgb(var(--c-gold) / <alpha-value>)", ink: "rgb(var(--c-gold-ink) / <alpha-value>)", soft: "rgb(var(--c-gold-soft) / <alpha-value>)", light: "rgb(var(--c-gold-light) / <alpha-value>)" },
         sale: "rgb(var(--c-sale) / <alpha-value>)",
-        xmas: { red: "rgb(var(--c-xmas-red) / <alpha-value>)", pine: "rgb(var(--c-xmas-pine) / <alpha-value>)", ice: "rgb(var(--c-xmas-ice) / <alpha-value>)", frost: "rgb(var(--c-xmas-frost) / <alpha-value>)", velvet: "rgb(var(--c-xmas-velvet) / <alpha-value>)" },
         tier: {
           "silver-ink": "rgb(var(--c-tier-silver-ink) / <alpha-value>)",
           "gold-ink": "rgb(var(--c-tier-gold-ink) / <alpha-value>)",
@@ -92,16 +91,6 @@ const config: Config = {
           "0%, 100%": { opacity: "0.15", transform: "scale(0.6) rotate(0deg)" },
           "50%": { opacity: "1", transform: "scale(1) rotate(20deg)" },
         },
-        // Quả châu trên vòng hoa Giáng sinh ở header khẽ lắc
-        swing: {
-          "0%, 100%": { transform: "rotate(-10deg)" },
-          "50%": { transform: "rotate(10deg)" },
-        },
-        // Bóng đèn của dải đèn Giáng sinh sáng mờ dần
-        glow: {
-          "0%, 100%": { opacity: "1" },
-          "50%": { opacity: "0.35" },
-        },
         "cart-pop": {
           "0%, 100%": { transform: "scale(1)" },
           "40%": { transform: "scale(1.35)" },
@@ -133,8 +122,6 @@ const config: Config = {
         "drop-in": "drop-in 0.5s ease-out both",
         "dropdown-in": "dropdown-in 0.15s ease-out both",
         "cart-pop": "cart-pop 0.4s ease-out",
-        glow: "glow 2.4s ease-in-out infinite",
-        swing: "swing 2.8s ease-in-out infinite",
         twinkle: "twinkle 2.4s ease-in-out infinite",
         "sheet-up": "sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both",
         "fade-in": "fade-in 0.2s ease-out both",

@@ -6,10 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { accountLinks } from "@/components/account/accountLinks";
 import { useSignOutToHome } from "@/components/auth/RequireLogin";
 import TierAvatar from "@/components/layout/TierAvatar";
-import { FestiveAvatar, FestiveTierPill } from "@/components/season/FestiveAccount";
 import Icon from "@/components/ui/Icon";
 import { tierStyles } from "@/components/ui/tierStyles";
-import { useSeason } from "@/hooks/useSeason";
 import { formatVND } from "@/lib/format";
 import type { loyaltyStatus } from "@/lib/loyalty";
 
@@ -23,10 +21,8 @@ const itemActive = "bg-primary-soft font-semibold text-primary";
 // Đóng khi bấm lại nút, bấm ra ngoài, nhấn Esc (focus về nút), chọn một dòng, hoặc chuyển trang.
 // Khách đã có hạng thành viên (loyalty, từ src/lib/loyalty.ts): vòng màu quanh biểu tượng, nhãn tên hạng (từ sm) và đầu menu
 // có ô hạng dẫn tới trang "Khách hàng thân thiết". Chưa có hạng thì không thêm gì.
-// Mùa Giáng sinh: nút dùng kiểu theo mùa (FestiveAccount) cho MỌI khách đã đăng nhập, có hạng hay chưa; hết mùa tự trở lại.
 export default function AccountMenu({ name, loyalty }: { name: string; loyalty: ReturnType<typeof loyaltyStatus> }) {
   const { tier, next, remaining, percent } = loyalty;
-  const festive = useSeason() === "christmas";
   const pathname = usePathname();
   const signOutToHome = useSignOutToHome();
   const [open, setOpen] = useState(false);
@@ -70,21 +66,18 @@ export default function AccountMenu({ name, loyalty }: { name: string; loyalty: 
         onClick={() => setOpen(!open)}
         className="inline-flex h-11 items-center gap-1.5 rounded-full px-2 text-ink transition-colors duration-200 hover:bg-surface max-[359px]:gap-1 max-[359px]:px-1 sm:gap-2 sm:px-3"
       >
-        {festive ? <FestiveAvatar /> : tier ? <TierAvatar tier={tier.id} /> : <Icon name="user" size={24} />}
+        {tier ? <TierAvatar tier={tier.id} /> : <Icon name="user" size={24} />}
         {/* Tên dài thì cắt bớt bằng "…" (tên đầy đủ hiện khi rê chuột). Màn càng hẹp cắt càng ngắn, để header không thêm một hàng
             (dưới 360px còn thu cả khoảng cách quanh nút này, vừa tới màn 320px) */}
         <span aria-hidden="true" className="max-w-[4rem] truncate text-sm font-semibold max-[359px]:max-w-[3rem] min-[390px]:max-w-[6rem] sm:max-w-[9rem] lg:max-w-[11rem]">
           {name}
         </span>
-        {/* Điện thoại không đủ chỗ cho nhãn: chỉ còn vòng màu (hoặc vòng hoa và mũ) */}
-        {tier &&
-          (festive ? (
-            <FestiveTierPill label={tier.label} />
-          ) : (
-            <span aria-hidden="true" className={`hidden whitespace-nowrap rounded-full px-2 py-1 text-xs font-bold leading-none sm:inline-block ${tierStyles[tier.id].fill}`}>
-              {tier.label}
-            </span>
-          ))}
+        {/* Điện thoại không đủ chỗ cho nhãn: chỉ còn vòng màu */}
+        {tier && (
+          <span aria-hidden="true" className={`hidden whitespace-nowrap rounded-full px-2 py-1 text-xs font-bold leading-none sm:inline-block ${tierStyles[tier.id].fill}`}>
+            {tier.label}
+          </span>
+        )}
         <Icon name="chevron-down" size={16} className={`shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
 
