@@ -234,7 +234,7 @@ export const infoPages: InfoPage[] = [
         list: [
           "Mở trang: như mọi website, máy chủ đặt website nhận địa chỉ trang bạn mở (kể cả từ khóa tìm kiếm hay mã đơn nằm trên địa chỉ) và địa chỉ IP của bạn.",
           "Đăng ký tài khoản: trang tải ô xác minh CAPTCHA (Cloudflare Turnstile). Kết quả xác minh được gửi tới máy chủ của website rồi tới Cloudflare để kiểm tra; Cloudflare nhận thông tin kỹ thuật của trình duyệt, như địa chỉ IP. Họ tên, email, số điện thoại và mật khẩu của bạn không được gửi đi.",
-          "Đăng nhập với Google: trang đăng nhập và đăng ký tải nút của Google, nên Google nhận thông tin kỹ thuật của trình duyệt. Khi bạn đăng nhập, mã xác thực do Google cấp được gửi tới máy chủ của website để kiểm tra.",
+          "Đăng nhập bằng Google: trang đăng nhập tải nút của Google, nên Google nhận thông tin kỹ thuật của trình duyệt. Khi bạn đăng nhập, mã xác thực do Google cấp được gửi tới máy chủ của website để kiểm tra.",
           "Chuyển khoản: ngân hàng báo giao dịch cho dịch vụ SePay, SePay gửi về máy chủ của website để ghi nhận thanh toán.",
           "Tìm bằng giọng nói (nút micro ở ô tìm kiếm): dùng tính năng nhận dạng giọng nói của trình duyệt, nên âm thanh được gửi tới máy chủ của hãng trình duyệt (Chrome gửi tới Google) để chuyển thành chữ. Trình duyệt hỏi xin quyền dùng micro; bạn không bấm nút này thì không có âm thanh nào được gửi.",
         ],

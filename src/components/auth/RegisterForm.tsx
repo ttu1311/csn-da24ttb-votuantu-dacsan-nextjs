@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import TurnstileWidget, { type TurnstileHandle } from "@/components/auth/TurnstileWidget";
 import { btnBase, btnPrimary } from "@/components/ui/buttons";
 import LoadingState from "@/components/ui/LoadingState";
@@ -147,8 +146,6 @@ export default function RegisterForm({ next }: { next?: string }) {
           {formMessage}
         </p>
       )}
-
-      <GoogleSignInButton text="signup_with" remember={false} />
 
       <p className="text-center text-ink-muted">
         Đã có tài khoản?{" "}

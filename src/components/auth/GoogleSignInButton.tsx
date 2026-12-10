@@ -18,10 +18,10 @@ const googleIdentity = () => (window as { google?: { accounts: { id: GoogleIdent
 let initialized = false;
 let handleCredential: (credential: string) => void = () => {};
 
-// Nút "Đăng nhập với Google" (Google Identity Services) ở trang đăng nhập và đăng ký. ID token được gửi lên
+// Nút "Đăng nhập bằng Google" (Google Identity Services) ở trang đăng nhập. ID token được gửi lên
 // /api/auth/google để kiểm tra, rồi loginWithGoogle đăng nhập hoặc tạo tài khoản. Không cần CAPTCHA.
 // Chưa đặt NEXT_PUBLIC_GOOGLE_CLIENT_ID thì không hiện gì.
-export default function GoogleSignInButton({ text, remember }: { text: "signin_with" | "signup_with"; remember: boolean }) {
+export default function GoogleSignInButton({ remember }: { remember: boolean }) {
   const { loginWithGoogle } = useStore();
   const [error, setError] = useState("");
   const boxRef = useRef<HTMLDivElement>(null);
@@ -55,8 +55,9 @@ export default function GoogleSignInButton({ text, remember }: { text: "signin_w
       google.initialize({ client_id: CLIENT_ID, callback: (response) => handleCredential(response.credential) });
       initialized = true;
     }
-    // Google vẽ nút rộng tối đa 400px
-    google.renderButton(box, { type: "standard", theme: "outline", size: "large", text, logo_alignment: "center", locale: "vi", width: Math.min(400, box.offsetWidth) });
+    // Google vẽ nút rộng tối đa 400px. Cỡ "medium" để nút không tự đổi thành "Đăng nhập với tên …" kèm email
+    // (Google chỉ cá nhân hóa nút cỡ "large"): https://developers.google.com/identity/gsi/web/guides/personalized-button
+    google.renderButton(box, { type: "standard", theme: "outline", size: "medium", text: "signin_with", logo_alignment: "center", locale: "vi", width: Math.min(400, box.offsetWidth) });
   }
 
   return (

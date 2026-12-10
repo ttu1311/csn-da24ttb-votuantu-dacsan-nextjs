@@ -413,7 +413,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   function register(values: RegisterValues): ActionResult {
     const email = normalizeEmail(values.email);
     const taken = users.find((user) => user.email === email);
-    if (taken) return fail(taken.password ? "Email này đã được đăng ký" : "Email này đã đăng ký bằng Google. Hãy bấm đăng nhập với Google.", "email");
+    if (taken) return fail(taken.password ? "Email này đã được đăng ký" : "Email này đã đăng ký bằng Google. Hãy đăng nhập bằng Google ở trang Đăng nhập.", "email");
 
     const user: User = {
       id: createId("u"),

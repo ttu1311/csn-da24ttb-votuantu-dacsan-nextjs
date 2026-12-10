@@ -134,7 +134,7 @@ export default function LoginForm({ next }: { next?: string }) {
         </p>
       )}
 
-      <GoogleSignInButton text="signin_with" remember={remember} />
+      <GoogleSignInButton remember={remember} />
 
       <p className="text-center text-ink-muted">
         Chưa có tài khoản?{" "}
