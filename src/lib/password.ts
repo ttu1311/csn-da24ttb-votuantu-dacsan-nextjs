@@ -17,6 +17,12 @@ function normalize(password: string) {
   return password.normalize("NFKC");
 }
 
+// Tài khoản có mật khẩu ở website này không? Tài khoản tạo bằng "Đăng nhập với Google" thì không (chỉ có googleSub); tài khoản cũ đã có
+// mật khẩu rồi mới liên kết Google thì vẫn có. Chỗ DUY NHẤT trả lời câu hỏi này: menu tài khoản, trang đổi mật khẩu và changePassword đều dùng nó.
+export function hasPassword(user: { password?: string }) {
+  return Boolean(user.password);
+}
+
 // Mật khẩu đã gõ có khớp với mật khẩu đã lưu không? `saved` có thể là undefined nếu bản ghi trong trình duyệt bị hỏng:
 // khi đó không mật khẩu nào khớp.
 export function isSamePassword(typed: string, saved: string | undefined) {

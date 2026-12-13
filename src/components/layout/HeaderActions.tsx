@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { accountLinksFor } from "@/components/account/accountLinks";
 import AccountMenu from "@/components/layout/AccountMenu";
 import Icon from "@/components/ui/Icon";
 import { useStore } from "@/context/StoreContext";
@@ -35,7 +36,7 @@ export default function HeaderActions() {
       {/* Đã đăng nhập: biểu tượng tài khoản kèm TÊN, để khách và Admin biết mình đang đăng nhập; bấm vào xổ xuống menu tài khoản
           (AccountMenu). Chưa đăng nhập: chỉ có biểu tượng, bấm vào mở trang đăng nhập. */}
       {isReady && currentUser ? (
-        <AccountMenu name={currentUser.name} loyalty={loyaltyStatus(orders, currentUser.id)} />
+        <AccountMenu name={currentUser.name} loyalty={loyaltyStatus(orders, currentUser.id)} links={accountLinksFor(currentUser)} />
       ) : (
         <Link href="/dang-nhap" aria-label="Đăng nhập" className={iconButton}>
           <Icon name="user" size={24} />

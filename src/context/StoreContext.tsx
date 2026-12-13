@@ -19,7 +19,7 @@ import { ADMIN_LOGIN_PATH, hasAdminHint } from "@/lib/adminConstants";
 import { MAX_QUANTITY, cleanQuantity, getCartLines, maxOrderable, selectedLines } from "@/lib/cart";
 import { applyCodes, isSystemCode, type AppliedCodes } from "@/lib/coupons";
 import { customerCanCancel, formatOrderCode, isNotShipped, orderNumberFromCode, samePhone, statusChangeProblem, type CheckoutFields } from "@/lib/orders";
-import { isSamePassword } from "@/lib/password";
+import { hasPassword, isSamePassword } from "@/lib/password";
 import { applyTransfers, makePaymentRef } from "@/lib/payments";
 import { createProductId, editedProduct, type ProductInput } from "@/lib/products";
 import {
@@ -490,7 +490,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   function changePassword(currentPassword: string, newPassword: string): ActionResult {
     if (!currentUser) return fail("Vui lòng đăng nhập lại.");
-    if (!currentUser.password) return fail("Tài khoản này đăng nhập bằng Google, không có mật khẩu.");
+    if (!hasPassword(currentUser)) return fail("Tài khoản này đăng nhập bằng Google, không có mật khẩu.");
     if (!isSamePassword(currentPassword, currentUser.password)) {
       return fail("Mật khẩu hiện tại không đúng", "currentPassword");
     }

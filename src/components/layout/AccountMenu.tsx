@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { accountLinks } from "@/components/account/accountLinks";
+import type { AccountLink } from "@/components/account/accountLinks";
 import { useSignOutToHome } from "@/components/auth/RequireLogin";
 import TierAvatar from "@/components/layout/TierAvatar";
 import Icon from "@/components/ui/Icon";
@@ -16,12 +16,12 @@ const itemBase = "flex min-h-11 w-full items-center rounded-lg px-3 text-left tr
 const itemIdle = "font-medium text-ink hover:bg-surface";
 const itemActive = "bg-primary-soft font-semibold text-primary";
 
-// Menu tài khoản ở header (chỉ khi ĐÃ đăng nhập): biểu tượng người + tên; BẤM mới xổ xuống 5 trang tài khoản và "Đăng xuất".
+// Menu tài khoản ở header (chỉ khi ĐÃ đăng nhập): biểu tượng người + tên; BẤM mới xổ xuống các trang tài khoản (links: accountLinksFor, tài khoản Google không có "Đổi mật khẩu") và "Đăng xuất".
 // Mẫu "disclosure": nút có aria-expanded và aria-controls, danh sách là các liên kết bình thường (không role="menu", không aria-haspopup).
 // Đóng khi bấm lại nút, bấm ra ngoài, nhấn Esc (focus về nút), chọn một dòng, hoặc chuyển trang.
 // Khách đã có hạng thành viên (loyalty, từ src/lib/loyalty.ts): vòng màu quanh biểu tượng, nhãn tên hạng (từ sm) và đầu menu
 // có ô hạng dẫn tới trang "Khách hàng thân thiết". Chưa có hạng thì không thêm gì.
-export default function AccountMenu({ name, loyalty }: { name: string; loyalty: ReturnType<typeof loyaltyStatus> }) {
+export default function AccountMenu({ name, loyalty, links }: { name: string; loyalty: ReturnType<typeof loyaltyStatus>; links: readonly AccountLink[] }) {
   const { tier, next, remaining, percent } = loyalty;
   const pathname = usePathname();
   const signOutToHome = useSignOutToHome();
@@ -115,7 +115,7 @@ export default function AccountMenu({ name, loyalty }: { name: string; loyalty: 
             </Link>
           )}
           <ul className="mt-2">
-            {accountLinks.map((link) => {
+            {links.map((link) => {
               const isActive = link.href === pathname;
               return (
                 <li key={link.href}>
