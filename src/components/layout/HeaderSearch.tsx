@@ -396,7 +396,8 @@ function SearchBox() {
         value={value}
         role="combobox"
         aria-expanded={showPanel}
-        aria-controls={LIST_ID}
+        // Chỉ trỏ tới danh sách gợi ý khi nó đang mở và có mục để chọn (giống ô Xã / Phường)
+        aria-controls={showPanel && options.length > 0 ? LIST_ID : undefined}
         aria-autocomplete="list"
         aria-activedescendant={showPanel && active >= 0 ? `${LIST_ID}-${active}` : undefined}
         onChange={(event) => {
