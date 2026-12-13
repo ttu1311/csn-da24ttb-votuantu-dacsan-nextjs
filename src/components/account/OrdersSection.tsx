@@ -42,7 +42,7 @@ export default function OrdersSection({ userId }: { userId: string }) {
           {myOrders.map((order) => {
             const isOpen = openCode === order.code;
             return (
-              <li key={order.code} className="rounded-xl border border-line bg-white p-5">
+              <li key={order.code} className="rounded-xl border border-line bg-white p-4 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-semibold text-ink">Mã đơn hàng: {order.code}</p>
@@ -87,7 +87,7 @@ export default function OrdersSection({ userId }: { userId: string }) {
                 {/* Còn chờ tiền thì có mã QR; đã trả qua chuyển khoản tự động thì báo thành công */}
                 {isOpen && (isAwaitingPayment(order) || Boolean(order.transfers && paymentStatusOf(order) === "PAID")) && (
                   <div className="mt-3">
-                    <BankTransferQR orderCode={order.code} />
+                    <BankTransferQR orderCode={order.code} embedded />
                   </div>
                 )}
                 {isOpen && (

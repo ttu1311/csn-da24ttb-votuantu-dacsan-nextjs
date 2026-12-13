@@ -192,7 +192,7 @@ function OrderDetails({ order, phone }: { order: Order; phone: string }) {
           Đã trả qua chuyển khoản tự động thì báo thành công. */}
       {(isAwaitingPayment(order) || Boolean(order.transfers && paymentStatus === "PAID")) && (
         <div className="mt-6">
-          <BankTransferQR orderCode={order.code} />
+          <BankTransferQR orderCode={order.code} embedded />
         </div>
       )}
 

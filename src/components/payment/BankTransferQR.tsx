@@ -15,19 +15,22 @@ const QUIET_ZONE = 4; // lề trắng quanh mã (ô), theo chuẩn QR
 
 // Khung chuyển khoản của MỘT đơn (đọc đơn mới nhất từ store). Chưa đủ tiền: mã QR đúng số còn thiếu, và tự hỏi server
 // mỗi vài giây. Đủ tiền: báo thành công. Đơn 0₫ không cần chuyển khoản (không bao giờ tạo mã QR số tiền 0).
-export default function BankTransferQR({ orderCode }: { orderCode: string }) {
+// embedded: khung nằm trong một thẻ khác (thẻ đơn ở Lịch sử mua hàng). Dưới sm bỏ viền và lề trong, chỉ còn đường kẻ phía trên,
+// để màn 360px không bị nhiều lớp lề chồng nhau.
+export default function BankTransferQR({ orderCode, embedded = false }: { orderCode: string; embedded?: boolean }) {
   const { orders } = useStore();
   const order = orders.find((item) => item.code === orderCode);
   if (!order || order.paymentMethod !== "BANK_TRANSFER" || order.total <= 0) return null;
-  if (paymentStatusOf(order) === "PAID") return <PaidCard order={order} />;
+  const frame = embedded ? "max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:px-0 max-sm:pb-0 max-sm:pt-4" : "";
+  if (paymentStatusOf(order) === "PAID") return <PaidCard order={order} frame={frame} />;
   if (order.status === "CANCELLED") return null;
-  return <BankTransferCard order={order} />;
+  return <BankTransferCard order={order} frame={frame} />;
 }
 
-function PaidCard({ order }: { order: Order }) {
+function PaidCard({ order, frame }: { order: Order; frame: string }) {
   const { received, excess } = paymentSummary(order);
   return (
-    <section role="status" aria-label={`Thanh toán đơn ${order.code}`} className="rounded-xl border border-che bg-che-soft p-5 text-left text-che">
+    <section role="status" aria-label={`Thanh toán đơn ${order.code}`} className={`rounded-xl border border-che bg-che-soft p-5 text-left text-che ${frame}`}>
       <h3 className="font-display text-xl font-semibold">Thanh toán thành công</h3>
       <p className="mt-1">
         Đơn {order.code} đã thanh toán{received > 0 && `, cửa hàng nhận được ${formatVND(received)}`}.
@@ -37,7 +40,7 @@ function PaidCard({ order }: { order: Order }) {
   );
 }
 
-function BankTransferCard({ order }: { order: Order }) {
+function BankTransferCard({ order, frame }: { order: Order; frame: string }) {
   const { received, remaining } = paymentSummary(order);
   const amount = remaining; // chưa nhận gì thì là cả đơn
   const content = order.paymentRef ?? order.code; // đơn cũ không có paymentRef
@@ -53,7 +56,7 @@ function BankTransferCard({ order }: { order: Order }) {
   ];
 
   return (
-    <section aria-label={`Chuyển khoản cho đơn ${order.code}`} className="rounded-xl border border-line bg-white p-5 text-left">
+    <section aria-label={`Chuyển khoản cho đơn ${order.code}`} className={`rounded-xl border border-line bg-white p-5 text-left ${frame}`}>
       {received > 0 && (
         <div role="status" className="mb-4 rounded-lg bg-gold-soft px-4 py-3 text-gold-ink">
           <p className="font-semibold">Thanh toán một phần</p>
@@ -78,10 +81,11 @@ function BankTransferCard({ order }: { order: Order }) {
       <div className="mt-4 grid items-center gap-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
         <QrImage payload={payload} label={`Mã QR chuyển ${formatVND(amount)} tới ${bankAccount.bankName}, nội dung ${content}`} />
 
-        <dl className="min-w-0 space-y-2 text-sm">
+        {/* Điện thoại: nhãn ở một dòng, giá trị và nút "Sao chép" cùng hàng bên dưới. Từ sm: nhãn, giá trị, nút trên một hàng */}
+        <dl className="min-w-0 space-y-3 text-sm sm:space-y-2">
           {rows.map((row) => (
-            <div key={row.label} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <dt className="w-28 shrink-0 text-ink-muted">{row.label}</dt>
+            <div key={row.label} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 sm:flex sm:flex-wrap">
+              <dt className="col-span-2 text-ink-muted sm:w-28 sm:shrink-0">{row.label}</dt>
               <dd className={`min-w-0 break-all ${row.strong ? "font-bold text-primary" : "font-medium text-ink"}`}>
                 {row.value}
               </dd>

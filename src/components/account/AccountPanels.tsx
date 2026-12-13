@@ -32,10 +32,11 @@ export function ProfilePanel() {
   );
 }
 
+// Điện thoại: bỏ khung ngoài (các thẻ đơn đã có viền riêng), để khung chuyển khoản trong thẻ đơn đủ rộng ở 360px
 export function OrdersPanel() {
   const { currentUser } = useStore();
   return currentUser ? (
-    <AccountCard>
+    <AccountCard bareOnPhone>
       <OrdersSection userId={currentUser.id} />
     </AccountCard>
   ) : null;
