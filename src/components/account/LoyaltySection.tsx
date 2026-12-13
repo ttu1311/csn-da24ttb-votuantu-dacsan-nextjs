@@ -77,7 +77,7 @@ export default function LoyaltySection({ userId }: { userId: string }) {
                   </span>
                 )}
               </div>
-              <p className="mt-4 text-lg font-bold text-ink">{describeCoupon(item.offer)}</p>
+              <p className="mt-4 text-balance text-lg font-bold text-ink">{describeCoupon(item.offer)}</p>
               <p className="mt-1 text-sm text-ink-muted">Tổng mua từ {formatVND(item.min)}</p>
             </li>
           );
