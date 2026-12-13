@@ -12,13 +12,14 @@ const SHOWN = 4;
 const cardSizes = "(min-width: 1280px) 275px, (min-width: 1024px) 22vw, 46vw";
 const gridClass = "mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4";
 
-type ShelfText = { title: string; link: string };
+// linkLabel: tên đầy đủ của liên kết cho trình đọc màn hình khi chữ hiện ra quá chung chung (phải chứa chữ hiện ra)
+type ShelfText = { title: string; link: string; linkLabel?: string };
 type ShelfData = ReturnType<typeof useShelves>["first"];
 
 const texts = {
   "ban-chay": { title: "Bán chạy", link: "Xem tất cả món bán chạy" },
   "qua-bieu": { title: "Quà biếu", link: "Xem tất cả quà biếu" },
-  "hang-moi": { title: "Sản phẩm mới", link: "Xem tất cả" },
+  "hang-moi": { title: "Sản phẩm mới", link: "Xem tất cả", linkLabel: "Xem tất cả sản phẩm mới" },
   "tru-danh": { title: "Đặc sản trứ danh", link: "Xem tất cả đặc sản trứ danh" },
 } satisfies Partial<Record<CollectionId, ShelfText>>;
 
@@ -61,7 +62,7 @@ function useShelves() {
 // Một kệ: tiêu đề, liên kết sang trang Sản phẩm đã chọn đúng bộ sưu tập, và tối đa 4 thẻ. Không có món nào thì ẩn cả khối.
 function Shelf({ id, isReady, items, cardProps, panel = "" }: ShelfData & { panel?: string }) {
   if (isReady && items.length === 0) return null;
-  const text = texts[id];
+  const text: ShelfText = texts[id];
   return (
     <Reveal>
       <section aria-labelledby={`shelf-${id}`} className={panel}>
@@ -71,6 +72,7 @@ function Shelf({ id, isReady, items, cardProps, panel = "" }: ShelfData & { pane
           </h2>
           <Link
             href={`/san-pham?bo-suu-tap=${id}`}
+            aria-label={text.linkLabel}
             className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary-dark underline decoration-primary/30 decoration-2 underline-offset-[6px] hover:decoration-primary"
           >
             {text.link}
