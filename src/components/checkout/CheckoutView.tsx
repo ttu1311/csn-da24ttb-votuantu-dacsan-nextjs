@@ -6,6 +6,7 @@ import AddressFields from "@/components/address/AddressFields";
 import BankTransferQR from "@/components/payment/BankTransferQR";
 import ContentSidebar from "@/components/layout/PageLayout";
 import { btnBase, btnPrimary, btnSecondary } from "@/components/ui/buttons";
+import { fieldBad, fieldOk, fieldStyle } from "@/components/ui/fields";
 import LoadingState from "@/components/ui/LoadingState";
 import { useStore } from "@/context/StoreContext";
 import FreeShippingProgress from "@/components/cart/FreeShippingProgress";
@@ -34,11 +35,6 @@ import {
 import { keepLastWords } from "@/lib/text";
 import { isValidPhone } from "@/lib/validation";
 import type { Order, PaymentMethod, SavedAddress, User } from "@/types";
-
-const fieldStyle =
-  "h-12 w-full rounded-lg border bg-white px-4 text-ink transition-colors duration-200 placeholder:text-[#686D69] focus:outline-none focus:ring-[3px]";
-const fieldOk = "border-line focus:border-primary focus:ring-primary-soft";
-const fieldBad = "border-sale focus:border-sale focus:ring-sale/20";
 
 const recipientOptions: { value: "self" | "other"; label: string; hint: string }[] = [
   { value: "self", label: "Mua cho bản thân", hint: "Giao tới địa chỉ mặc định trong tài khoản" },

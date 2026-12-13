@@ -1,14 +1,10 @@
 "use client";
 
 import WardCombobox from "@/components/address/WardCombobox";
+import { fieldBad, fieldOk, fieldStyle } from "@/components/ui/fields";
 import { provinces } from "@/data/provinces";
 import { ADDRESS_MAX_LENGTH, type AddressErrors } from "@/lib/address";
 import type { SavedAddress } from "@/types";
-
-const fieldStyle =
-  "h-12 w-full rounded-lg border bg-white px-4 text-ink transition-colors duration-200 placeholder:text-[#686D69] focus:outline-none focus:ring-[3px]";
-const fieldOk = "border-line focus:border-primary focus:ring-primary-soft";
-const fieldBad = "border-sale focus:border-sale focus:ring-sale/20";
 
 type AddressFieldsProps = {
   idPrefix: string; // id của các ô: `${idPrefix}province`, `${idPrefix}ward`, `${idPrefix}street`

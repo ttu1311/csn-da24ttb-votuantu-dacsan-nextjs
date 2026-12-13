@@ -12,7 +12,7 @@ import { btnBase, btnPrimary } from "@/components/ui/buttons";
 import { useStore } from "@/context/StoreContext";
 import { usePaymentCheck } from "@/hooks/usePaymentCheck";
 import { formatDate, formatVND } from "@/lib/format";
-import { isAwaitingPayment, paymentRefToCheck, paymentStatusOf } from "@/lib/orders";
+import { paymentRefToCheck, paymentStatusOf, showsTransferBox } from "@/lib/orders";
 import { paymentSummary } from "@/lib/payments";
 
 // "Lịch sử mua hàng": chỉ gồm đơn của người đang đăng nhập, mới nhất lên đầu.
@@ -85,7 +85,7 @@ export default function OrdersSection({ userId }: { userId: string }) {
                 )}
 
                 {/* Còn chờ tiền thì có mã QR; đã trả qua chuyển khoản tự động thì báo thành công */}
-                {isOpen && (isAwaitingPayment(order) || Boolean(order.transfers && paymentStatusOf(order) === "PAID")) && (
+                {isOpen && showsTransferBox(order) && (
                   <div className="mt-3">
                     <BankTransferQR orderCode={order.code} embedded />
                   </div>

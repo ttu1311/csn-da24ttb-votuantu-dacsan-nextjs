@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import TurnstileWidget, { type TurnstileHandle } from "@/components/auth/TurnstileWidget";
 import { btnBase, btnPrimary } from "@/components/ui/buttons";
+import { fieldBad, fieldOk, fieldStyle } from "@/components/ui/fields";
 import LoadingState from "@/components/ui/LoadingState";
 import PasswordInput from "@/components/ui/PasswordInput";
 import { useStore } from "@/context/StoreContext";
@@ -12,11 +13,6 @@ import { loginUrl } from "@/lib/redirect";
 import { validateRegister, type RegisterErrors, type RegisterValues } from "@/lib/validation";
 
 const emptyForm: RegisterValues = { fullName: "", email: "", phone: "", password: "", confirmPassword: "" };
-
-const fieldStyle =
-  "h-12 w-full rounded-lg border bg-white px-4 text-ink transition-colors duration-200 placeholder:text-[#686D69] focus:outline-none focus:ring-[3px]";
-const fieldOk = "border-line focus:border-primary focus:ring-primary-soft";
-const fieldBad = "border-sale focus:border-sale focus:ring-sale/20";
 
 // Thứ tự trường = thứ tự kiểm tra, nên lỗi đầu tiên cũng là ô đầu tiên trên trang
 const fieldOrder: (keyof RegisterValues)[] = ["fullName", "email", "phone", "password", "confirmPassword"];

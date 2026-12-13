@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { btnBase, btnPrimary, btnSmall } from "@/components/ui/buttons";
+import { fieldBad, fieldOk } from "@/components/ui/fields";
 import { useStore, type ActionResult } from "@/context/StoreContext";
 import {
   IMAGE_PATH_PATTERN,
@@ -31,8 +32,6 @@ type ProductFormProps = {
 const labelStyle = "mb-1.5 block text-sm font-medium text-ink";
 const fieldStyle =
   "w-full rounded-lg border bg-white px-3 text-sm text-ink transition-colors duration-200 focus:outline-none focus:ring-[3px]";
-const fieldOk = "border-line focus:border-primary focus:ring-primary-soft";
-const fieldBad = "border-sale focus:border-sale focus:ring-sale/20";
 const hintStyle = "mt-1 text-xs text-ink-muted";
 
 // Thứ tự trường = thứ tự trên trang, nên lỗi đầu tiên tìm thấy cũng là lỗi đầu tiên trên màn hình

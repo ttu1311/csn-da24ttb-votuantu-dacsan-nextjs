@@ -21,7 +21,7 @@ import {
   paymentStatusLabels,
   paymentRefToCheck,
   paymentStatusOf,
-  isAwaitingPayment,
+  showsTransferBox,
   samePhone,
 } from "@/lib/orders";
 import { isValidPhone } from "@/lib/validation";
@@ -190,7 +190,7 @@ function OrderDetails({ order, phone }: { order: Order; phone: string }) {
 
       {/* Đơn chuyển khoản chưa đủ tiền: hiện lại mã QR (đúng phần còn thiếu); khung này tự hỏi server.
           Đã trả qua chuyển khoản tự động thì báo thành công. */}
-      {(isAwaitingPayment(order) || Boolean(order.transfers && paymentStatus === "PAID")) && (
+      {showsTransferBox(order) && (
         <div className="mt-6">
           <BankTransferQR orderCode={order.code} embedded />
         </div>

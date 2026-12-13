@@ -5,17 +5,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import { btnBase, btnPrimary } from "@/components/ui/buttons";
+import { fieldBad, fieldOk, fieldStyle } from "@/components/ui/fields";
 import LoadingState from "@/components/ui/LoadingState";
 import PasswordInput from "@/components/ui/PasswordInput";
 import { useStore } from "@/context/StoreContext";
 import { isValidEmail } from "@/lib/validation";
 
 type Errors = { email?: string; password?: string };
-
-const fieldStyle =
-  "h-12 w-full rounded-lg border bg-white px-4 text-ink transition-colors duration-200 placeholder:text-[#686D69] focus:outline-none focus:ring-[3px]";
-const fieldOk = "border-line focus:border-primary focus:ring-primary-soft";
-const fieldBad = "border-sale focus:border-sale focus:ring-sale/20";
 
 // Form đăng nhập của KHÁCH HÀNG (tài khoản trong localStorage). Quản trị viên đăng nhập riêng ở /dang-nhap-quan-tri.
 // Sau khi đăng nhập: về trang `next` nếu có (trang khách đang xem trước đó), không thì về /tai-khoan

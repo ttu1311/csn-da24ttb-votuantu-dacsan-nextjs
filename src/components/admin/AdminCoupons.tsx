@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { actionDanger, actionEdit, table, tableWrap, td, th } from "@/components/admin/tableStyles";
 import { btnBase, btnPrimary } from "@/components/ui/buttons";
+import { fieldBad, fieldOk } from "@/components/ui/fields";
 import { useStore } from "@/context/StoreContext";
 import {
   WELCOME_COUPON,
@@ -21,8 +22,6 @@ import type { CouponKind } from "@/types";
 
 const fieldStyle =
   "h-11 w-full rounded-lg border bg-white px-3 text-ink transition-colors duration-200 placeholder:text-[#686D69] focus:outline-none focus:ring-[3px]";
-const fieldOk = "border-line focus:border-primary focus:ring-primary-soft";
-const fieldBad = "border-sale focus:border-sale focus:ring-sale/20";
 // Bảng cuộn ngang được, nên hai cột chữ giữ đủ rộng thay vì bị bẻ từng chữ trên điện thoại
 const offerCell = `${td} min-w-[13rem]`;
 const conditionCell = `${td} whitespace-nowrap`;

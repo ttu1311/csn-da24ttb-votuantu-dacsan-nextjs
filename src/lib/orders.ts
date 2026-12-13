@@ -148,6 +148,12 @@ export function isAwaitingPayment(order: Order) {
   return status === "UNPAID" || status === "PARTIAL";
 }
 
+// Có hiện khung chuyển khoản (BankTransferQR) ở Lịch sử mua hàng / Tra cứu đơn không: đơn còn chờ tiền (mã QR phần còn thiếu),
+// hoặc đã đủ tiền qua chuyển khoản tự động (báo thanh toán thành công). Đơn xác nhận tay không có transfers nên không hiện.
+export function showsTransferBox(order: Order) {
+  return isAwaitingPayment(order) || Boolean(order.transfers && paymentStatusOf(order) === "PAID");
+}
+
 // Trạng thái thanh toán của một đơn: null với đơn COD (trả khi nhận hàng), và với đơn chuyển khoản đã hủy mà chưa nhận tiền
 // (không còn gì để chờ hay để xác nhận). Đơn đã hủy SAU KHI nhận tiền vẫn là "Đã thanh toán".
 // Đơn chuyển khoản tạo trước khi có trường này được coi là chưa thanh toán.

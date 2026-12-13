@@ -1,4 +1,5 @@
 // Một ô nhập có nhãn kèm thông báo lỗi. Dùng cho các form tài khoản.
+import { fieldBad, fieldOk } from "@/components/ui/fields";
 import PasswordInput from "@/components/ui/PasswordInput";
 
 type FieldProps = {
@@ -16,8 +17,6 @@ const fieldStyle =
   "h-12 w-full rounded-lg border px-4 transition-colors duration-200 placeholder:text-[#686D69] focus:outline-none focus:ring-[3px]";
 const fieldEditable = "bg-white text-ink";
 const fieldReadOnly = "bg-surface text-ink-muted";
-const fieldOk = "border-line focus:border-primary focus:ring-primary-soft";
-const fieldBad = "border-sale focus:border-sale focus:ring-sale/20";
 
 export default function Field({
   id,
