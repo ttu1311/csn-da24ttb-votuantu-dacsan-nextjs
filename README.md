@@ -134,7 +134,7 @@ How it works:
 
 | Route | What it does |
 | --- | --- |
-| `POST /api/payments/sepay` | SePay webhook. Checks the HMAC-SHA256 signature, keeps only incoming money whose content holds a transfer content of this shop, stores it in Redis, answers `{"success": true}` |
+| `POST /api/payments/sepay` | SePay webhook. Refuses a body over 16 KB with 413 (from `Content-Length`, or while reading when there is none, without reading the rest), checks the HMAC-SHA256 signature on the raw body, keeps only incoming money whose content holds a transfer content of this shop, stores it in Redis, answers `{"success": true}` |
 | `GET /api/payments/status?code=<paymentRef>` | `{ amountPaid, transfers: [{ id, amount, at }] }` for that content, nothing else. At most 120 requests per minute per IP (counter in Redis), then 429 with `Retry-After` |
 | `POST /api/auth/google` | checks a Google ID token (signature, audience, issuer, expiry, `email_verified`) and returns `{ sub, email, name, picture }` |
 

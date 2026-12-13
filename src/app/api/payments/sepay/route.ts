@@ -10,14 +10,38 @@ const MAX_BODY_BYTES = 16 * 1024;
 
 const reply = (status: number, success: boolean) => NextResponse.json({ success }, { status });
 
+// Đọc body gốc theo từng phần, dừng (và hủy luồng) ngay khi vượt `limit` byte: không bao giờ giữ cả một body lớn trong bộ nhớ.
+// null = quá giới hạn. Có header Content-Length hay không (gửi kiểu chunked) đều đi qua đây.
+async function readBody(request: Request, limit: number): Promise<Buffer | null> {
+  if (!request.body) return Buffer.alloc(0);
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks);
+}
+
 export async function POST(request: Request) {
   const secret = process.env.SEPAY_WEBHOOK_SECRET;
   if (!secret) {
     console.error("[sepay] Chưa đặt SEPAY_WEBHOOK_SECRET: từ chối mọi webhook.");
     return reply(401, false);
   }
-  const body = Buffer.from(await request.arrayBuffer());
-  if (body.length > MAX_BODY_BYTES) return reply(413, false);
+  // Khai báo dài quá giới hạn thì từ chối ngay, không đọc gì
+  const declared = request.headers.get("content-length");
+  if (declared !== null && Number(declared) > MAX_BODY_BYTES) return reply(413, false);
+  // Không có Content-Length (chunked) hoặc khai sai: dừng đọc khi vượt giới hạn
+  const body = await readBody(request, MAX_BODY_BYTES);
+  if (!body) return reply(413, false);
   if (!isValidSepaySignature(body, request.headers.get("x-sepay-signature"), request.headers.get("x-sepay-timestamp"), secret)) {
     return reply(401, false);
   }
