@@ -41,9 +41,6 @@ export default function AddressSection({ user }: { user: User }) {
       <h2 id="address-title" className="font-display text-2xl font-semibold text-ink">
         Địa chỉ giao hàng mặc định
       </h2>
-      <p className="mt-1 text-ink-muted">
-        Dùng khi bạn chọn “Mua cho bản thân” lúc thanh toán, để không phải nhập lại mỗi lần đặt hàng.
-      </p>
       {/* Từ lg khung này chỉ rộng bằng nửa trang: 1 cột ở lg (tên tỉnh không bị cắt), 2 cột lại từ xl khi khung đủ rộng */}
       <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         <AddressFields

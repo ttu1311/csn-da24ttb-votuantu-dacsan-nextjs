@@ -1,6 +1,7 @@
 "use client";
 
-import { provinces, wardOptions } from "@/data/provinces";
+import WardCombobox from "@/components/address/WardCombobox";
+import { provinces } from "@/data/provinces";
 import { ADDRESS_MAX_LENGTH, type AddressErrors } from "@/lib/address";
 import type { SavedAddress } from "@/types";
 
@@ -18,7 +19,7 @@ type AddressFieldsProps = {
   streetClassName?: string;
 };
 
-// Ba ô địa chỉ 2 cấp: Tỉnh/Thành phố (chọn trong 34 tỉnh) → Xã/Phường/Đặc khu → Số nhà, tên đường.
+// Ba ô địa chỉ 2 cấp: Tỉnh/Thành phố (chọn trong 34 tỉnh) → Xã/Phường/Đặc khu (chọn trong danh sách của tỉnh đó) → Số nhà, tên đường.
 // Đặt trong một lưới 2 cột (sm:grid-cols-2) của form cha.
 export default function AddressFields({ idPrefix, value, errors, onChange, streetClassName = "sm:col-span-2" }: AddressFieldsProps) {
   const id = (field: keyof SavedAddress) => `${idPrefix}${field}`;
@@ -42,8 +43,8 @@ export default function AddressFields({ idPrefix, value, errors, onChange, stree
           autoComplete="address-level1"
           onChange={(event) => {
             onChange("province", event.target.value);
-            // Đổi tỉnh thì xã/phường cũ không còn đúng (khi đã có danh sách chọn)
-            if (wardOptions(event.target.value)) onChange("ward", "");
+            // Đổi tỉnh thì xã/phường cũ không còn đúng
+            if (event.target.value !== value.province) onChange("ward", "");
           }}
           aria-invalid={errors.province ? true : undefined}
           aria-describedby={describedBy("province")}
@@ -59,16 +60,21 @@ export default function AddressFields({ idPrefix, value, errors, onChange, stree
         {error("province")}
       </div>
 
-      <WardField
-        id={id("ward")}
-        province={value.province}
-        value={value.ward}
-        invalid={Boolean(errors.ward)}
-        describedBy={describedBy("ward")}
-        onChange={(ward) => onChange("ward", ward)}
-      >
+      <div>
+        <label htmlFor={id("ward")} className="mb-2 block font-medium text-ink">
+          Xã / Phường / Đặc khu
+        </label>
+        <WardCombobox
+          id={id("ward")}
+          province={value.province}
+          value={value.ward}
+          className={`${fieldStyle} ${errors.ward ? fieldBad : fieldOk}`}
+          invalid={Boolean(errors.ward)}
+          describedBy={describedBy("ward")}
+          onChange={(ward) => onChange("ward", ward)}
+        />
         {error("ward")}
-      </WardField>
+      </div>
 
       <div className={streetClassName}>
         <label htmlFor={id("street")} className="mb-2 block font-medium text-ink">
@@ -88,61 +94,5 @@ export default function AddressFields({ idPrefix, value, errors, onChange, stree
         {error("street")}
       </div>
     </>
-  );
-}
-
-type WardFieldProps = {
-  id: string;
-  province: string;
-  value: string;
-  invalid: boolean;
-  describedBy?: string;
-  onChange: (value: string) => void;
-  children?: React.ReactNode; // thông báo lỗi
-};
-
-// Xã / Phường / Đặc khu. Hiện là ô gõ tay vì chưa có danh sách đã kiểm chứng sau sáp nhập.
-// Khi wardOptions() (src/data/provinces.ts) trả về danh sách, ô này tự thành danh sách chọn.
-function WardField({ id, province, value, invalid, describedBy, onChange, children }: WardFieldProps) {
-  const options = wardOptions(province);
-  const className = `${fieldStyle} ${invalid ? fieldBad : fieldOk}`;
-
-  return (
-    <div>
-      <label htmlFor={id} className="mb-2 block font-medium text-ink">
-        Xã / Phường / Đặc khu
-      </label>
-      {options ? (
-        <select
-          id={id}
-          value={value}
-          disabled={!province}
-          onChange={(event) => onChange(event.target.value)}
-          aria-invalid={invalid || undefined}
-          aria-describedby={describedBy}
-          className={className}
-        >
-          <option value="">{province ? "Chọn xã / phường" : "Chọn tỉnh trước"}</option>
-          {options.map((ward) => (
-            <option key={ward} value={ward}>
-              {ward}
-            </option>
-          ))}
-        </select>
-      ) : (
-        <input
-          id={id}
-          value={value}
-          maxLength={ADDRESS_MAX_LENGTH.ward}
-          autoComplete="address-level2"
-          placeholder="Ví dụ: Phường Bến Thành"
-          onChange={(event) => onChange(event.target.value)}
-          aria-invalid={invalid || undefined}
-          aria-describedby={describedBy}
-          className={className}
-        />
-      )}
-      {children}
-    </div>
   );
 }

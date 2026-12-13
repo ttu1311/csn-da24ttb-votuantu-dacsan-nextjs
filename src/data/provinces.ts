@@ -1,5 +1,5 @@
 // 34 tỉnh, thành phố sau sáp nhập (Nghị quyết 202/2025/QH15, hiệu lực từ 01/7/2025).
-// Địa chỉ giao hàng có 2 cấp: Tỉnh/Thành phố → Xã/Phường/Đặc khu (không còn Quận/Huyện).
+// Địa chỉ giao hàng có 2 cấp: Tỉnh/Thành phố → Xã/Phường/Đặc khu (không còn Quận/Huyện). Danh sách xã/phường của từng tỉnh: src/data/wards, tải bằng src/lib/wards.ts.
 import { simplifyText } from "@/lib/text";
 import type { Region } from "@/types";
 
@@ -112,12 +112,4 @@ const byKey = new Map<string, string>([
 // Tên không nhận ra (nơi ngoài 34 tỉnh, gõ sai…) được trả lại nguyên văn.
 export function normalizeProvince(name: string) {
   return byKey.get(provinceKey(name)) ?? name.trim();
-}
-
-// Danh sách Xã/Phường/Đặc khu của một tỉnh. CHƯA CÓ dữ liệu đã kiểm chứng sau sáp nhập, nên luôn trả về null
-// và form hiện ô gõ tay. Khi có dữ liệu chính thức: trả về mảng tên ở đây, form tự đổi sang danh sách chọn
-// (xem WardField trong src/components/address/AddressFields.tsx), không phải sửa chỗ nào khác.
-export function wardOptions(province: string): string[] | null {
-  void province;
-  return null;
 }

@@ -376,8 +376,15 @@ read from `localStorage`. This avoids hydration errors, because the server has n
   list); smaller places (Năm Căn, Rạch Gốc, U Minh…) are part of the product name, e.g. "Bánh pía Sóc Trăng" comes from "Cần Thơ".
   Old province names still typed somewhere ("Bến Tre", "Kiên Giang"…) are mapped to the new ones, so the province filter
   and the statistics group them correctly. Browsers that saved the old origins get the new ones once.
-- **Addresses** have 2 levels: province → ward ("Xã / Phường / Đặc khu", typed by hand: there is no verified list of the new wards
-  yet; `wardOptions()` in `src/data/provinces.ts` turns the field into a list once one exists). Old orders keep their district.
+- **Addresses** have 2 levels: province → ward ("Xã / Phường / Đặc khu"). The ward is a searchable select (`WardCombobox`, accent-insensitive)
+  that stays disabled until a province is chosen and lists only that province's units. The 3,321 units of the 34 provinces are static JSON,
+  one file per province in `src/data/wards/`, loaded with a dynamic `import()` only when that province is picked (`src/lib/wards.ts`).
+  Source: `ThangLeQuoc/vietnamese-provinces-database` v5.2.0 (MIT, built from the General Statistics Office list; includes the 22 communes
+  that became wards in 2026), cross-checked against `tranngocminhhieu/vietnamadminunits` (MIT); see `src/data/wards/NOTICE` and regenerate
+  with `node scripts/build-wards.mjs` (it stops if the result disagrees with the second source). Spelling uses the modern tone placement
+  ("Hòa", like the province names). A hand-typed ward saved before is selected automatically when it matches the list (ignoring accents, case and
+  the Xã/Phường prefix), otherwise the customer must pick again when editing the address; a saved address can still be used to place an order.
+  Old orders keep their ward and district.
 - **Stock** starts at 50 for every product. Placing an order takes the goods out of stock; cancelling ("Đã hủy", only for orders
   not shipped yet) or deleting an order that was not shipped puts them back. If the order cannot be saved after the stock was
   changed, the stock is put back and an error is shown (`saveStockAndOrders` in `StoreContext`). A product at 0 shows "Hết hàng" and cannot be added

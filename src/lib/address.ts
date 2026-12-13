@@ -15,7 +15,7 @@ export function validateAddress(address: SavedAddress): AddressErrors {
   const errors: AddressErrors = {};
   if (address.province.trim() === "") errors.province = "Vui lòng chọn tỉnh / thành phố";
   else if (!isKnownProvince(address.province)) errors.province = "Vui lòng chọn tỉnh / thành phố trong danh sách";
-  if (address.ward.trim() === "") errors.ward = "Vui lòng nhập xã / phường / đặc khu";
+  if (address.ward.trim() === "") errors.ward = "Vui lòng chọn xã / phường / đặc khu";
   if (address.street.trim() === "") errors.street = "Vui lòng nhập số nhà, tên đường";
   for (const field of Object.keys(ADDRESS_MAX_LENGTH) as (keyof SavedAddress)[]) {
     if (!errors[field] && address[field].trim().length > ADDRESS_MAX_LENGTH[field]) {

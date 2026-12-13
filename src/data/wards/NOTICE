@@ -1,0 +1,11 @@
+Dữ liệu Xã / Phường / Đặc khu của 34 tỉnh, thành (3321 đơn vị) trong thư mục này được sinh bởi scripts/build-wards.mjs.
+
+Nguồn: https://github.com/ThangLeQuoc/vietnamese-provinces-database
+Bản v5.2.0 (commit 62b1abdfe39625289c37a58ef6678e9db3d37f84), giấy phép MIT, xem file LICENSE bên cạnh.
+Tác giả bộ dữ liệu không thuộc Tổng cục Thống kê hay cơ quan nhà nước; dữ liệu của họ dựng từ API đơn vị hành chính của Tổng cục Thống kê.
+
+Đối chiếu: https://github.com/tranngocminhhieu/vietnamadminunits (MIT, commit 7fac8c45805aad9916b17237c54baf4502303b93), dựng từ danhmuchanhchinh.gso.gov.vn.
+
+Thay đổi so với nguồn: chỉ giữ tên đầy đủ của đơn vị (ví dụ "Phường Bến Thành"), xếp theo tên; đổi kiểu đặt dấu cũ sang kiểu hiện đại
+(190 tên, như "Hoà" -> "Hòa"); viết hoa chữ "xã" ở "Xã Bắc Sơn". Không thêm, bớt hay đổi tên đơn vị nào khác.
+22 đơn vị là phường theo nguồn chính (đã lên phường năm 2026) nhưng vẫn là xã ở nguồn đối chiếu.
