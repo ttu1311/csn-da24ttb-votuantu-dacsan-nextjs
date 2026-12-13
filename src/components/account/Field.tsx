@@ -1,4 +1,6 @@
 // Một ô nhập có nhãn kèm thông báo lỗi. Dùng cho các form tài khoản.
+import PasswordInput from "@/components/ui/PasswordInput";
+
 type FieldProps = {
   id: string;
   label: string;
@@ -27,23 +29,23 @@ export default function Field({
   autoComplete,
   readOnly = false,
 }: FieldProps) {
+  const inputProps = {
+    id,
+    autoComplete,
+    value,
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => onChange?.(event.target.value),
+    readOnly,
+    "aria-readonly": readOnly ? true : undefined,
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": error ? `${id}-error` : undefined,
+    className: `${fieldStyle} ${readOnly ? fieldReadOnly : fieldEditable} ${error ? fieldBad : fieldOk}`,
+  };
   return (
     <div>
       <label htmlFor={id} className="mb-2 block font-medium text-ink">
         {label}
       </label>
-      <input
-        id={id}
-        type={type}
-        autoComplete={autoComplete}
-        value={value}
-        onChange={(event) => onChange?.(event.target.value)}
-        readOnly={readOnly}
-        aria-readonly={readOnly ? true : undefined}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className={`${fieldStyle} ${readOnly ? fieldReadOnly : fieldEditable} ${error ? fieldBad : fieldOk}`}
-      />
+      {type === "password" ? <PasswordInput {...inputProps} /> : <input type={type} {...inputProps} />}
       {error && (
         <p id={`${id}-error`} className="mt-1.5 text-sm text-sale">
           {error}

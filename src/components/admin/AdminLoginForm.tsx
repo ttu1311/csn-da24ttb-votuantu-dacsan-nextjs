@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import TurnstileWidget, { type TurnstileHandle } from "@/components/auth/TurnstileWidget";
 import { btnBase, btnPrimary } from "@/components/ui/buttons";
+import PasswordInput from "@/components/ui/PasswordInput";
 
 const fieldStyle =
   "h-12 w-full rounded-lg border border-line bg-white px-4 text-ink transition-colors duration-200 focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary-soft";
@@ -67,6 +68,7 @@ export default function AdminLoginForm({ next, missing }: { next: string; missin
       });
       const data = (await response.json().catch(() => ({}))) as { ok?: boolean; message?: string; retryAfter?: number };
       if (response.ok && data.ok) {
+        setPassword("");
         // Tải lại hẳn trang: proxy và giao diện đọc phiên mới từ cookie
         window.location.assign(next);
         return;
@@ -88,10 +90,9 @@ export default function AdminLoginForm({ next, missing }: { next: string; missin
         <label htmlFor="admin-password" className="mb-1.5 block font-medium text-ink">
           Mật khẩu quản trị
         </label>
-        <input
+        <PasswordInput
           ref={passwordRef}
           id="admin-password"
-          type="password"
           autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}

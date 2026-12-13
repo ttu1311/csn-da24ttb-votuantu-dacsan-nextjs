@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import { btnBase, btnPrimary } from "@/components/ui/buttons";
 import LoadingState from "@/components/ui/LoadingState";
+import PasswordInput from "@/components/ui/PasswordInput";
 import { useStore } from "@/context/StoreContext";
 import { isValidEmail } from "@/lib/validation";
 
@@ -91,9 +92,8 @@ export default function LoginForm({ next }: { next?: string }) {
         <label htmlFor="password" className="mb-2 block font-medium text-ink">
           Mật khẩu
         </label>
-        <input
+        <PasswordInput
           id="password"
-          type="password"
           autoComplete="current-password"
           value={password}
           onChange={(event) => {

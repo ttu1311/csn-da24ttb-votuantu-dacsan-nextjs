@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import TurnstileWidget, { type TurnstileHandle } from "@/components/auth/TurnstileWidget";
 import { btnBase, btnPrimary } from "@/components/ui/buttons";
 import LoadingState from "@/components/ui/LoadingState";
+import PasswordInput from "@/components/ui/PasswordInput";
 import { useStore } from "@/context/StoreContext";
 import { loginUrl } from "@/lib/redirect";
 import { validateRegister, type RegisterErrors, type RegisterValues } from "@/lib/validation";
@@ -99,21 +100,21 @@ export default function RegisterForm({ next }: { next?: string }) {
   // Một ô nhập có nhãn kèm thông báo lỗi
   function renderField(field: keyof RegisterValues, label: string, type: string, autoComplete: string) {
     const error = errors[field];
+    const inputProps = {
+      id: field,
+      autoComplete,
+      value: values[field],
+      onChange: (event: React.ChangeEvent<HTMLInputElement>) => handleChange(field, event.target.value),
+      "aria-invalid": error ? true : undefined,
+      "aria-describedby": error ? `${field}-error` : undefined,
+      className: `${fieldStyle} ${error ? fieldBad : fieldOk}`,
+    };
     return (
       <div>
         <label htmlFor={field} className="mb-1.5 block font-medium text-ink">
           {label}
         </label>
-        <input
-          id={field}
-          type={type}
-          autoComplete={autoComplete}
-          value={values[field]}
-          onChange={(event) => handleChange(field, event.target.value)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${field}-error` : undefined}
-          className={`${fieldStyle} ${error ? fieldBad : fieldOk}`}
-        />
+        {type === "password" ? <PasswordInput {...inputProps} /> : <input type={type} {...inputProps} />}
         {error && (
           <p id={`${field}-error`} className="mt-1.5 text-sm text-sale">
             {error}

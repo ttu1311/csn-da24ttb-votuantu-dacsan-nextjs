@@ -78,6 +78,12 @@
     text-wrap: balance;
   }
 
+  /* Edge tự vẽ con mắt riêng trong ô mật khẩu: ẩn đi vì PasswordInput đã có nút của site (tránh hai con mắt) */
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none;
+  }
+
   :focus-visible {
     outline: 2px solid rgb(var(--c-primary));
     outline-offset: 3px;
