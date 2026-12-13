@@ -139,7 +139,7 @@ function QrImage({ payload, label }: { payload: string; label: string }) {
   );
 }
 
-// Nút "Sao chép" nhỏ cạnh số tài khoản, số tiền và nội dung
+// Nút "Sao chép" cạnh số tài khoản, số tiền và nội dung. Vùng bấm tối thiểu 44 × 44px như các nút khác của site.
 function CopyButton({ text, label }: { text: string; label: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -158,7 +158,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       type="button"
       onClick={handleCopy}
       aria-label={`Sao chép ${label.toLowerCase()}`}
-      className="inline-flex min-h-8 items-center rounded-md border border-line px-2 text-xs font-medium text-primary transition-colors duration-200 hover:bg-primary-soft"
+      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-line px-3 text-sm font-medium text-primary transition-colors duration-200 hover:bg-primary-soft"
     >
       {copied ? "Đã chép" : "Sao chép"}
     </button>
