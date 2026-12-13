@@ -14,7 +14,7 @@ An online store for Vietnamese specialties from the three regions — **Miền B
 
 | Tool | Version | Used for |
 | --- | --- | --- |
-| Next.js (App Router) | 16.3.8 | pages and routing |
+| Next.js (App Router) | 16.5.1 | pages and routing |
 | React | 19.3 | user interface |
 | TypeScript | 5.9 | types |
 | Tailwind CSS | 3.4 (LTS) | styling (design tokens in `tailwind.config.ts`) |
