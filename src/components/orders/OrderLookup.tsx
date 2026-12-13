@@ -8,6 +8,7 @@ import BankTransferQR from "@/components/payment/BankTransferQR";
 import PaymentStatusBadge from "@/components/payment/PaymentStatusBadge";
 import { btnBase, btnPrimary } from "@/components/ui/buttons";
 import { useStore } from "@/context/StoreContext";
+import { usePaymentCheck } from "@/hooks/usePaymentCheck";
 import { storeContact } from "@/data/contact";
 import { formatAddress } from "@/lib/address";
 import { formatDate, formatVND } from "@/lib/format";
@@ -18,7 +19,7 @@ import {
   orderStatusLabels,
   paymentMethodLabels,
   paymentStatusLabels,
-  customerCanCancel,
+  paymentRefToCheck,
   paymentStatusOf,
   isAwaitingPayment,
   samePhone,
@@ -163,6 +164,9 @@ export default function OrderLookup({ initialCode = "" }: { initialCode?: string
 function OrderDetails({ order, phone }: { order: Order; phone: string }) {
   const currentStep = orderStatuses.indexOf(order.status);
   const paymentStatus = paymentStatusOf(order); // null với đơn COD
+  // Hỏi server một lần khi hiện đơn: đơn còn chờ tiền, và cả đơn đã hủy (tiền về sau khi hủy vẫn được ghi lại)
+  const refToCheck = paymentRefToCheck(order);
+  usePaymentCheck(refToCheck ? [refToCheck] : []);
   const money: [string, string][] = [
     ["Tạm tính", formatVND(order.subtotal)],
     [order.shippingCoupon ? `Phí vận chuyển (mã ${order.shippingCoupon})` : "Phí vận chuyển", order.shippingFee === 0 ? "Miễn phí" : formatVND(order.shippingFee)],
@@ -213,12 +217,8 @@ function OrderDetails({ order, phone }: { order: Order; phone: string }) {
         </ol>
       )}
 
-      {/* Còn "Chờ xác nhận" thì khách tự hủy được; cửa hàng đã xác nhận thì không */}
-      {customerCanCancel(order) && (
-        <div className="mt-3">
-          <CancelOrderButton code={order.code} phone={phone} />
-        </div>
-      )}
+      {/* Còn "Chờ xác nhận" và chưa có tiền thì khách tự hủy được (nút tự ẩn khi không còn hủy được) */}
+      <CancelOrderButton code={order.code} phone={phone} className="mt-3" />
 
       <ul className="mt-6 divide-y divide-line border-y border-line">
         {order.items.map((item) => (

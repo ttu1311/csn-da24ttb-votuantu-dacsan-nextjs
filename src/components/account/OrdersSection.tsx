@@ -12,7 +12,7 @@ import { btnBase, btnPrimary } from "@/components/ui/buttons";
 import { useStore } from "@/context/StoreContext";
 import { usePaymentCheck } from "@/hooks/usePaymentCheck";
 import { formatDate, formatVND } from "@/lib/format";
-import { customerCanCancel, isAwaitingPayment, paymentStatusOf } from "@/lib/orders";
+import { isAwaitingPayment, paymentRefToCheck, paymentStatusOf } from "@/lib/orders";
 import { paymentSummary } from "@/lib/payments";
 
 // "Lịch sử mua hàng": chỉ gồm đơn của người đang đăng nhập, mới nhất lên đầu.
@@ -24,8 +24,8 @@ export default function OrdersSection({ userId }: { userId: string }) {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   // Mã của đơn hàng đang mở chi tiết
   const [openCode, setOpenCode] = useState<string | null>(null);
-  // Mở trang: hỏi server một lần xem các đơn chuyển khoản còn chờ đã có tiền về chưa
-  usePaymentCheck(myOrders.flatMap((order) => (isAwaitingPayment(order) && order.paymentRef ? [order.paymentRef] : [])));
+  // Mở trang: hỏi server một lần xem các đơn chuyển khoản còn chờ (và đơn đã hủy) đã có tiền về chưa
+  usePaymentCheck(myOrders.flatMap((order) => paymentRefToCheck(order) ?? []));
 
   return (
     // Tiêu đề "Lịch sử mua hàng" là tiêu đề của cả trang (AccountShell), không lặp lại ở đây
@@ -68,8 +68,8 @@ export default function OrdersSection({ userId }: { userId: string }) {
                   </button>
                 </div>
 
-                {/* Còn "Chờ xác nhận" thì khách tự hủy được; cửa hàng đã xác nhận thì không */}
-                {customerCanCancel(order) && <CancelOrderButton code={order.code} />}
+                {/* Còn "Chờ xác nhận" và chưa có tiền thì khách tự hủy được (nút tự ẩn khi không còn hủy được) */}
+                <CancelOrderButton code={order.code} />
 
                 {/* Mới trả một phần: nói rõ ngay ở danh sách; "Mở mã QR" hiện mã đúng phần còn thiếu */}
                 {paymentStatusOf(order) === "PARTIAL" && !isOpen && (

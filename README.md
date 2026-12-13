@@ -147,8 +147,10 @@ How it works:
    by SePay's transaction `id`, so a repeated delivery is not counted twice. Only the content, amount, time and id are kept,
    for 90 days.
 3. Orders live in the browser, so the browser that holds the order fetches the status: the QR box every 5 seconds (paused
-   while the tab is hidden, stops after 15 minutes with a "check again" button); purchase history, order lookup and the
-   Admin order page once when opened.
+   while the tab is hidden, stops after 15 minutes with a "check again" button); purchase history and order lookup once when
+   opened, for orders still waiting for money **and cancelled orders** with a transfer content (`paymentRefToCheck`), so money
+   that arrives after a cancellation is still recorded; the Admin order page once when opened. Before a customer cancels a
+   bank-transfer order, the server is asked again (see "Customers cancel" below).
 4. `recordTransfers` (StoreContext) adds up the transfers. Total reached or exceeded: "Đã thanh toán", `paidAt` set, a
    "Chờ xác nhận" order becomes "Đã xác nhận". Less: "Thanh toán một phần", with a new QR code for the missing amount.
    Overpaid: Admin sees the amount to return. Cancelled order that receives money: Admin sees "Cần hoàn tiền".
@@ -390,7 +392,11 @@ read from `localStorage`. This avoids hydration errors, because the server has n
   changed, the stock is put back and an error is shown (`saveStockAndOrders` in `StoreContext`). A product at 0 shows "Hết hàng" and cannot be added
   to the cart. ⚠️ The stock lives in the browser like everything else: real stock needs a backend that updates it in a transaction.
 - **Customers cancel** their own order only while it is "Chờ xác nhận" and no money has been received for it, not even part
-  (`customerCanCancel` in `src/lib/orders.ts`), from
+  (`customerCanCancel` in `src/lib/orders.ts`). For a bank-transfer order with a transfer content the server is asked right
+  before cancelling (`paymentRefBeforeCancel`, `CancelOrderButton`): money found (full or part) is written to the order and the
+  order is not cancelled ("Đơn đã nhận tiền nên không thể tự hủy, vui lòng liên hệ cửa hàng"); no answer (network error, 503)
+  also means no cancellation, with "try again later". COD orders and old orders without a transfer content cancel as before.
+  Cancelling is possible from
   "Lịch sử mua hàng" or from the order lookup (code + phone). Once the shop confirms it, only the Admin can cancel it. The goods go
   back to stock, a coupon used on it can be used again, and the Admin sees "Khách tự hủy" (`Order.cancelledByCustomer`).
 - **Bank transfer:** the QR code follows the VietQR standard, so banking apps fill in the amount and the transfer content.

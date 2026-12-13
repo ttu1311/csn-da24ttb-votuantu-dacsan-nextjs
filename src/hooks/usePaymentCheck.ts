@@ -5,6 +5,13 @@ import { useStore } from "@/context/StoreContext";
 import type { PaymentTransfer } from "@/types";
 
 const INTERVAL_MS = 5000;
+
+// Các lần chuyển server đã nhận cho nội dung `ref`. Ném lỗi khi không hỏi được (mất mạng, server trả lỗi như 503).
+export async function fetchTransfers(ref: string): Promise<PaymentTransfer[]> {
+  const response = await fetch(`/api/payments/status?code=${encodeURIComponent(ref)}`, { cache: "no-store" });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return ((await response.json()) as { transfers: PaymentTransfer[] }).transfers;
+}
 const STOP_AFTER_MS = 15 * 60 * 1000; // trang để mở quá lâu thì thôi hỏi, khách bấm "Kiểm tra lại"
 
 // Hỏi server xem các nội dung chuyển khoản (paymentRef) đã nhận được tiền chưa, rồi ghi vào đơn (recordTransfers).
@@ -29,13 +36,11 @@ export function usePaymentCheck(refs: string[], { poll = false }: { poll?: boole
       if (!poll || document.visibilityState === "visible") {
         for (const ref of list.split(",")) {
           try {
-            const response = await fetch(`/api/payments/status?code=${ref}`, { cache: "no-store" });
-            if (!response.ok) continue;
-            const { transfers } = (await response.json()) as { transfers: PaymentTransfer[] };
+            const transfers = await fetchTransfers(ref);
             if (cancelled) return;
             if (transfers.length > 0) record.current(ref, transfers);
           } catch {
-            // mất mạng: lần sau hỏi lại
+            // mất mạng hoặc server lỗi: lần sau hỏi lại
           }
         }
       }

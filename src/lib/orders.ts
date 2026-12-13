@@ -22,6 +22,19 @@ export function customerCanCancel(order: Pick<Order, "status" | "total" | "amoun
   return order.status === "PENDING" && !hasReceivedMoney(order);
 }
 
+// Khách bấm hủy một đơn chuyển khoản có nội dung riêng: phải hỏi server trước, vì tiền có thể đã về mà trình duyệt chưa biết.
+// Trả về nội dung cần hỏi; null = hủy như trước, không cần hỏi (đơn COD, đơn 0₫ và đơn cũ không có paymentRef).
+export function paymentRefBeforeCancel(order: Pick<Order, "paymentRef">) {
+  return order.paymentRef ?? null;
+}
+
+// Nội dung chuyển khoản mà trang của khách (Lịch sử mua hàng, Tra cứu đơn) hỏi server khi mở: đơn còn chờ tiền, và cả đơn
+// đã hủy (tiền về sau khi hủy vẫn được ghi vào đơn, để Admin thấy "Cần hoàn tiền"). null = không cần hỏi.
+export function paymentRefToCheck(order: Order) {
+  if (!order.paymentRef) return null;
+  return isAwaitingPayment(order) || order.status === "CANCELLED" ? order.paymentRef : null;
+}
+
 // Đơn chưa giao (hàng còn ở cửa hàng): hủy hoặc xóa đơn thì trả hàng lại kho
 export function isNotShipped(status: OrderStatus) {
   return status === "PENDING" || status === "CONFIRMED";
