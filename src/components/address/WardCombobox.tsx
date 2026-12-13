@@ -95,7 +95,8 @@ export default function WardCombobox({ id, province, value, className, invalid, 
         placeholder={placeholder}
         disabled={!wards}
         aria-expanded={showList}
-        aria-controls={listId}
+        // Chỉ trỏ tới danh sách khi nó thật sự có trên trang (đang mở và có kết quả)
+        aria-controls={showList && results.length > 0 ? listId : undefined}
         aria-autocomplete="list"
         aria-activedescendant={showList && active >= 0 ? `${listId}-${active}` : undefined}
         aria-invalid={invalid || undefined}
