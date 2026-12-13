@@ -11,6 +11,8 @@ const key = (ref: string) => `pay:${ref}`;
 type PaymentStore = {
   add: (ref: string, transfer: PaymentTransfer) => Promise<void>;
   list: (ref: string) => Promise<PaymentTransfer[]>;
+  // Cộng 1 vào bộ đếm `key` (tự xóa sau windowSeconds giây) và trả về số đếm mới: dùng để giới hạn tần suất
+  hit: (key: string, windowSeconds: number) => Promise<number>;
 };
 
 // Vercel Marketplace tạo KV_REST_API_*; tạo Redis trực tiếp ở Upstash thì tên là UPSTASH_REDIS_REST_*
@@ -26,11 +28,16 @@ function redisStore(): PaymentStore | null {
     async list(ref) {
       return Object.values((await redis.hgetall<Record<string, PaymentTransfer>>(key(ref))) ?? {});
     },
+    async hit(counter, windowSeconds) {
+      const [count] = (await redis.multi().incr(counter).expire(counter, windowSeconds).exec()) as [number, number];
+      return count;
+    },
   };
 }
 
 // globalThis: Next.js dev nạp lại module khi sửa code, dữ liệu thử vẫn còn
 const memory = ((globalThis as { paymentMemory?: Map<string, Map<number, PaymentTransfer>> }).paymentMemory ??= new Map());
+const memoryHits = ((globalThis as { paymentMemoryHits?: Map<string, { count: number; until: number }> }).paymentMemoryHits ??= new Map());
 
 const memoryStore: PaymentStore = {
   async add(ref, transfer) {
@@ -40,6 +47,14 @@ const memoryStore: PaymentStore = {
   },
   async list(ref) {
     return Array.from(memory.get(ref)?.values() ?? []);
+  },
+  async hit(counter, windowSeconds) {
+    const now = Date.now();
+    const current = memoryHits.get(counter);
+    const entry = current && current.until > now ? current : { count: 0, until: now + windowSeconds * 1000 };
+    entry.count += 1;
+    memoryHits.set(counter, entry);
+    return entry.count;
   },
 };
 

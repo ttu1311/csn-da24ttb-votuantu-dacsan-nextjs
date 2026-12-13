@@ -135,7 +135,7 @@ How it works:
 | Route | What it does |
 | --- | --- |
 | `POST /api/payments/sepay` | SePay webhook. Checks the HMAC-SHA256 signature, keeps only incoming money whose content holds a transfer content of this shop, stores it in Redis, answers `{"success": true}` |
-| `GET /api/payments/status?code=<paymentRef>` | `{ amountPaid, transfers: [{ id, amount, at }] }` for that content, nothing else |
+| `GET /api/payments/status?code=<paymentRef>` | `{ amountPaid, transfers: [{ id, amount, at }] }` for that content, nothing else. At most 120 requests per minute per IP (counter in Redis), then 429 with `Retry-After` |
 | `POST /api/auth/google` | checks a Google ID token (signature, audience, issuer, expiry, `email_verified`) and returns `{ sub, email, name, picture }` |
 
 ### How automatic confirmation works
@@ -147,7 +147,8 @@ How it works:
    by SePay's transaction `id`, so a repeated delivery is not counted twice. Only the content, amount, time and id are kept,
    for 90 days.
 3. Orders live in the browser, so the browser that holds the order fetches the status: the QR box every 5 seconds (paused
-   while the tab is hidden, stops after 15 minutes with a "check again" button); purchase history and order lookup once when
+   while the tab is hidden, stops after 15 minutes, or at once when the server answers 503 (not configured) or 400, with a
+   "check again" button); purchase history and order lookup once when
    opened, for orders still waiting for money **and cancelled orders** with a transfer content (`paymentRefToCheck`), so money
    that arrives after a cancellation is still recorded; the Admin order page once when opened. Before a customer cancels a
    bank-transfer order, the server is asked again (see "Customers cancel" below).
