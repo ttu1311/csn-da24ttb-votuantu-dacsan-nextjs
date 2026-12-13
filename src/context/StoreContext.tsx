@@ -18,7 +18,7 @@ import StorageNotice from "@/components/ui/StorageNotice";
 import { ADMIN_LOGIN_PATH, hasAdminHint } from "@/lib/adminConstants";
 import { MAX_QUANTITY, cleanQuantity, getCartLines, maxOrderable, selectedLines } from "@/lib/cart";
 import { applyCodes, isSystemCode, type AppliedCodes } from "@/lib/coupons";
-import { customerCanCancel, formatOrderCode, isNotShipped, orderNumberFromCode, samePhone, statusChangeProblem, type CheckoutFields } from "@/lib/orders";
+import { customerCanCancel, formatOrderCode, isNotShipped, orderNumberFromCode, orderStatusProblem, samePhone, type CheckoutFields } from "@/lib/orders";
 import { hasPassword, isSamePassword } from "@/lib/password";
 import { applyTransfers, makePaymentRef } from "@/lib/payments";
 import { createProductId, editedProduct, type ProductInput } from "@/lib/products";
@@ -588,7 +588,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const order = orders.find((item) => item.code === code);
     if (!order) return fail("Đơn hàng này không còn tồn tại.");
     if (order.status === status) return OK;
-    const problem = statusChangeProblem(order.status, status);
+    const problem = orderStatusProblem(order, status);
     if (problem) return fail(problem);
     const next = orders.map((item) => (item.code === code ? { ...item, status } : item));
     // Hủy đơn chưa giao: trả hàng lại kho

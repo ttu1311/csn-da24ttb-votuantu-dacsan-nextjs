@@ -11,6 +11,7 @@ import {
   adminOrderStatuses,
   isFinalStatus,
   orderStatusLabels,
+  orderStatusProblem,
   paymentMethodLabels,
   paymentStatusLabels,
   paymentStatusOf,
@@ -36,6 +37,8 @@ export default function AdminOrderRow({ order, accountText }: { order: Order; ac
     setSelected(order.status);
   }
   const paymentNote = adminPaymentNote(order);
+  // Trạng thái đang chọn không đổi được (ví dụ đơn chuyển khoản chưa đủ tiền mà chọn "Đang giao"): nói lý do ngay, khóa nút "Cập nhật"
+  const selectedProblem = orderStatusProblem(order, selected);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   function handleSaveStatus() {
@@ -191,7 +194,7 @@ export default function AdminOrderRow({ order, accountText }: { order: Order; ac
                 <button
                   type="button"
                   onClick={handleSaveStatus}
-                  disabled={selected === order.status}
+                  disabled={selected === order.status || selectedProblem !== null}
                   className={`${actionEdit} disabled:opacity-50`}
                 >
                   Cập nhật
@@ -204,6 +207,11 @@ export default function AdminOrderRow({ order, accountText }: { order: Order; ac
                 <button type="button" onClick={handleDelete} className={`${actionDanger} sm:ml-auto`}>
                   Xóa đơn hàng
                 </button>
+                {selectedProblem && (
+                  <p role="alert" className="basis-full text-sm text-sale">
+                    {selectedProblem}
+                  </p>
+                )}
                 {message && (
                   <p
                     role={message.ok ? "status" : "alert"}

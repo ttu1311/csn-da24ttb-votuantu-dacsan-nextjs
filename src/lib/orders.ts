@@ -56,6 +56,20 @@ export function statusChangeProblem(from: OrderStatus, to: OrderStatus): string 
   return null;
 }
 
+export const UNPAID_DELIVERY_PROBLEM = "Đơn chưa thanh toán đủ. Hãy xác nhận thanh toán trước khi giao hàng.";
+
+// Admin đổi trạng thái của MỘT đơn: quy tắc trạng thái (statusChangeProblem) cộng quy tắc tiền. Đơn chuyển khoản chưa nhận đủ tiền
+// ("Chờ thanh toán" / "Thanh toán một phần") không được sang "Đang giao" hay "Hoàn thành": Admin xác nhận thanh toán trước
+// (nút "Xác nhận đã nhận tiền"), nếu không doanh thu và hạng thành viên sẽ tính cả tiền chưa nhận. Đơn COD không bị ảnh hưởng.
+// Trả về lý do không được, hoặc null nếu được.
+export function orderStatusProblem(order: Order, to: OrderStatus): string | null {
+  if (order.status === to) return null;
+  const problem = statusChangeProblem(order.status, to);
+  if (problem) return problem;
+  if ((to === "SHIPPING" || to === "COMPLETED") && isAwaitingPayment(order)) return UNPAID_DELIVERY_PROBLEM;
+  return null;
+}
+
 export const orderStatusLabels: Record<OrderStatus, string> = {
   PENDING: "Chờ xác nhận",
   CONFIRMED: "Đã xác nhận",
