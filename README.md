@@ -301,6 +301,7 @@ Unknown pages and unknown products show a Vietnamese "Lỗi 404" message.
 | `tuantustore-product-views` | `{ productId: number of detail-page views }` in this browser (breaks ties in "Sản phẩm bán chạy" while nothing has been sold) | — (created at the first product view) |
 | `tuantustore-recently-viewed` | ids of the products this browser opened last (shown in "Đã xem gần đây") | — (not created until a product is opened) |
 | `tuantustore-migrations` | ids of the one-time clean-ups this browser already ran, e.g. `remove-legacy-admin` (removes the old sample admin account `admin@tuantustore.vn` and every `role` field) `remove-contact-requests` (deletes the old key `tuantustore-contact-requests` left by the removed Liên hệ page), `remove-music-state` (deletes the old key `tuantustore-music` left by the removed background music player), `remove-snow-choice` (deletes the old key `tuantustore-snow`), `products-added-at` (writes `addedAt: null` on every product saved before that field existed, so none of them shows as "Mới") and `replace-<id>` for the 6 replaced products (see below); see `runMigrations` in `src/lib/storage.ts` | written on the first visit |
+| `tuantustore-coupons` | discount codes created by the Admin at `/admin/ma-giam-gia` (system codes such as `CHAOBAN` and the tier codes are not stored) | `[]` |
 | `tuantustore-recent-searches` | the last 5 keywords searched in the header search box, newest first (shown as "Tìm gần đây") | — (created at the first search) |
 
 - **Blocked or full storage:** the site still opens, shows the sample products and one notice line at the top; every action that
@@ -347,8 +348,11 @@ src/
 │   ├── provinces.ts     the 34 provinces after the 2025 merger, old names → new names
 │   ├── contact.ts       the shop's phone, Zalo, email and opening hours (shown in the footer, `id="lien-he"`, and on the order lookup and help pages). There is no contact page: `/lien-he` redirects to `/#lien-he`
 │   ├── payment.ts       the bank account of the QR code (read from environment variables)
-│   └── seedUpdates.ts   changes to sample products that were already saved in a browser
+│   ├── seedUpdates.ts   changes to sample products that were already saved in a browser
+│   └── wards/           one JSON file of Xã / Phường / Đặc khu per province, loaded only when that province is picked
+├── hooks/               small React hooks (payment check, modal dialog, reduced motion, voice search)
 ├── lib/                 small helper functions without React (validation, prices, order codes, storage…)
+├── proxy.ts             refuses /admin/* without a valid admin session cookie
 └── types/index.ts       the data types: Product, User, CartItem, Order…
 ```
 
