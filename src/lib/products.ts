@@ -87,13 +87,33 @@ export function groupProducts(products: Product[], keyOf: (product: Product) => 
   return Array.from(groups, ([name, items]) => ({ name, items })).sort((a, b) => a.name.localeCompare(b.name, "vi"));
 }
 
-// Các ô "Tỉnh / thành" của bộ lọc trang Sản phẩm: mọi tỉnh có sản phẩm, kèm số món của tỉnh đó, xếp A đến Z.
-// Có tích miền (selectedRegions không rỗng) thì chỉ giữ các tỉnh có ít nhất một sản phẩm thuộc các miền đó (miền lấy theo
-// product.region); số món vẫn là số món của cả tỉnh. Không tích miền nào thì giữ mọi tỉnh.
-export function provinceOptionsFor(products: Product[], selectedRegions: Region[]) {
-  return groupProducts(products, productProvince)
+// Các ô của một nhóm lọc ở trang Sản phẩm (tỉnh, thương hiệu): mọi giá trị có sản phẩm, kèm số món của giá trị đó, xếp A đến Z.
+// Có tích miền (selectedRegions không rỗng) thì chỉ giữ các giá trị có ít nhất một sản phẩm thuộc các miền đó (miền lấy theo
+// product.region); số món vẫn là số món của cả giá trị. Không tích miền nào thì giữ hết.
+function filterOptionsFor(products: Product[], selectedRegions: Region[], keyOf: (product: Product) => string) {
+  return groupProducts(products, keyOf)
     .filter(({ items }) => selectedRegions.length === 0 || items.some((item) => selectedRegions.includes(item.region)))
     .map(({ name, items }) => ({ name, count: items.length }));
+}
+
+// Các ô "Tỉnh / thành" của bộ lọc trang Sản phẩm
+export function provinceOptionsFor(products: Product[], selectedRegions: Region[]) {
+  return filterOptionsFor(products, selectedRegions, productProvince);
+}
+
+// Các ô "Thương hiệu" của bộ lọc trang Sản phẩm, theo Product.brand (cùng quy tắc với tỉnh ở trên)
+export function brandOptionsFor(products: Product[], selectedRegions: Region[]) {
+  return filterOptionsFor(products, selectedRegions, (product) => product.brand);
+}
+
+// Lọc theo thương hiệu: các thương hiệu đã chọn là HOẶC với nhau; danh sách rỗng = không lọc
+export function matchesBrands(product: Pick<Product, "brand">, brands: string[]) {
+  return brands.length === 0 || brands.includes(product.brand);
+}
+
+// Địa chỉ trang Sản phẩm đã lọc sẵn theo một thương hiệu (liên kết ở trang chi tiết sản phẩm)
+export function brandFilterUrl(brand: string) {
+  return `/san-pham?${new URLSearchParams({ brand })}`;
 }
 
 // Mới nhất lên đầu ("Mới nhất")

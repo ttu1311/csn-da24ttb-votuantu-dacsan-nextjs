@@ -19,7 +19,7 @@ import NotFoundMessage from "@/components/ui/NotFoundMessage";
 import { useStore } from "@/context/StoreContext";
 import { findBrand } from "@/lib/brands";
 import { formatVND } from "@/lib/format";
-import { descriptionParagraphs, discountPercent, getRelatedProducts } from "@/lib/products";
+import { brandFilterUrl, descriptionParagraphs, discountPercent, getRelatedProducts } from "@/lib/products";
 import { regionKeys, regions } from "@/lib/regions";
 
 // Phần thân của /san-pham/[id]. Sản phẩm được tra trong localStorage, nên phần này chạy ở trình duyệt.
@@ -80,10 +80,19 @@ export default function ProductDetailView({ id }: { id: string }) {
   // Dịp tặng của sản phẩm, theo thứ tự trong src/data/occasions.ts; id lạ (đã bị bỏ) thì bỏ qua
   const productOccasions = (product.occasions ?? []).flatMap((id) => findOccasion(id) ?? []);
   const sameBrandProducts = products.filter((item) => item.brand === product.brand && item.id !== product.id);
+  // Mọi chỗ hiện tên thương hiệu đều là liên kết tới trang Sản phẩm đã lọc theo thương hiệu đó (?brand=)
+  const brandLink = (
+    <Link
+      href={brandFilterUrl(product.brand)}
+      className="underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-primary"
+    >
+      {product.brand}
+    </Link>
+  );
 
   // Các dòng của bảng "Thông tin sản phẩm"
   const productInfo = [
-    { label: "Thương hiệu", value: product.brand },
+    { label: "Thương hiệu", value: brandLink },
     { label: "Nơi sản xuất", value: product.origin },
     { label: "Vùng miền", value: regions[product.region].label },
     { label: "Quy cách", value: product.pack },
@@ -161,7 +170,7 @@ export default function ProductDetailView({ id }: { id: string }) {
             <dl className="mt-4 space-y-1 text-ink-muted">
               <div className="flex gap-2">
                 <dt className="shrink-0">Thương hiệu:</dt>
-                <dd className="font-medium text-ink">{product.brand}</dd>
+                <dd className="font-medium text-ink">{brandLink}</dd>
               </div>
               <div className="flex items-center gap-2">
                 <dt className="sr-only">Nơi sản xuất</dt>
@@ -216,7 +225,7 @@ export default function ProductDetailView({ id }: { id: string }) {
             <h2 className="font-display text-2xl font-semibold text-ink">Về thương hiệu</h2>
             <div className="mt-4 rounded-xl border border-line bg-white p-6">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="font-display text-xl font-semibold text-ink">{product.brand}</span>
+                <span className="font-display text-xl font-semibold text-ink">{brandLink}</span>
                 {brandInfo && (
                   <span className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">
                     {brandInfo.kind}

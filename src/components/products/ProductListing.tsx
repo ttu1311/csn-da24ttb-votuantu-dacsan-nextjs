@@ -13,8 +13,10 @@ import { useStore } from "@/context/StoreContext";
 import { normalizeProvince } from "@/data/provinces";
 import { matchesPriceRange, normalizePriceParam, parsePriceParam, priceLabel } from "@/lib/priceFilter";
 import {
+  brandOptionsFor,
   collectionOptions,
   countByRegionField,
+  matchesBrands,
   matchesCollection,
   parseCollectionParam,
   productBadges,
@@ -36,8 +38,16 @@ function toggle<T>(list: T[], value: T) {
 
 const SORT_VALUES = ["newest", "price-asc", "price-desc"];
 
-// Trạng thái tìm kiếm / lọc / sắp xếp, đọc từ và ghi lên địa chỉ trang (?q=…&bo-suu-tap=…&region=…&province=…&price=…&sort=…)
-type ListingQuery = { q: string; collection: CollectionId | null; regions: Region[]; provinces: string[]; price: string; sort: string };
+// Trạng thái tìm kiếm / lọc / sắp xếp, đọc từ và ghi lên địa chỉ trang (?q=…&bo-suu-tap=…&region=…&province=…&brand=…&price=…&sort=…)
+type ListingQuery = {
+  q: string;
+  collection: CollectionId | null;
+  regions: Region[];
+  provinces: string[];
+  brands: string[];
+  price: string;
+  sort: string;
+};
 
 function unique<T>(list: T[]) {
   return [...new Set(list)];
@@ -50,6 +60,7 @@ function toUrl(pathname: string, query: ListingQuery) {
   if (query.collection) params.set("bo-suu-tap", query.collection);
   query.regions.forEach((region) => params.append("region", region));
   query.provinces.forEach((province) => params.append("province", province));
+  query.brands.forEach((brand) => params.append("brand", brand));
   if (query.price !== "all") params.set("price", query.price);
   if (query.sort !== "newest") params.set("sort", query.sort);
   const text = params.toString();
@@ -79,6 +90,7 @@ export default function ProductListing() {
     collection: parseCollectionParam(searchParams.get("bo-suu-tap")),
     regions: unique(searchParams.getAll("region").filter(isRegion)),
     provinces: unique(searchParams.getAll("province").map((name) => normalizeProvince(name.slice(0, 100))).filter(Boolean)),
+    brands: unique(searchParams.getAll("brand").map((name) => name.trim().slice(0, 100)).filter(Boolean)),
     price: normalizePriceParam(searchParams.get("price")),
     sort: SORT_VALUES.includes(searchParams.get("sort") ?? "") ? (searchParams.get("sort") as string) : "newest",
   };
@@ -88,11 +100,16 @@ export default function ProductListing() {
   // Các ô chọn tỉnh kèm số sản phẩm của tỉnh đó, xếp A đến Z. Có tích miền thì chỉ các tỉnh thuộc các miền đó (src/lib/products.ts).
   const provinceOptions = provinceOptionsFor(products, regions);
 
-  // Chỉ giữ các tỉnh đang có ô trong danh sách. Tên tỉnh trên địa chỉ không có ô (gõ sai, sản phẩm đã bị xóa, hoặc không thuộc
-  // miền đang tích, ví dụ ?region=bac&province=Cà Mau) thì bỏ, để không bao giờ lọc theo một tỉnh mà không thấy ô nào được tích.
+  // Các ô chọn thương hiệu, cùng quy tắc với tỉnh
+  const brandOptions = brandOptionsFor(products, regions);
+
+  // Chỉ giữ các tỉnh / thương hiệu đang có ô trong danh sách. Tên trên địa chỉ không có ô (gõ sai, không có trong danh mục,
+  // sản phẩm đã bị xóa, hoặc không thuộc miền đang tích, ví dụ ?region=bac&province=Cà Mau) thì bỏ, để không bao giờ lọc theo
+  // một giá trị mà không thấy ô nào được tích.
   const keepShown = (list: string[], options: { name: string }[]) =>
-    list.filter((province) => options.some((option) => option.name === province));
+    list.filter((value) => options.some((option) => option.name === value));
   const activeProvinces = isReady ? keepShown(query.provinces, provinceOptions) : query.provinces;
+  const activeBrands = isReady ? keepShown(query.brands, brandOptions) : query.brands;
 
   // Số liệu cho thẻ sản phẩm và "Gợi ý nhanh", tính một lần cho cả danh sách: bộ sưu tập đọc chính nhãn và điểm đánh giá mà thẻ hiển thị
   const sold = soldCounts(orders);
@@ -103,10 +120,12 @@ export default function ProductListing() {
   // Giống tỉnh: bộ sưu tập trên địa chỉ mà không có ô (không còn sản phẩm nào) thì bỏ qua
   const activeCollection = !isReady || quickPicks.some((option) => option.id === query.collection) ? query.collection : null;
 
-  // Địa chỉ còn tỉnh hoặc bộ sưu tập đã bị bỏ ở trên: viết lại địa chỉ cho khớp (chip và ô chọn vốn đã đúng vì dùng giá trị đã lọc)
+  // Địa chỉ còn tỉnh, thương hiệu hoặc bộ sưu tập đã bị bỏ ở trên: viết lại địa chỉ cho khớp (chip và ô chọn vốn đã đúng vì dùng giá trị đã lọc)
   const cleanUrl =
-    activeProvinces.length !== query.provinces.length || activeCollection !== query.collection
-      ? toUrl(pathname, { ...query, collection: activeCollection, provinces: activeProvinces })
+    activeProvinces.length !== query.provinces.length ||
+    activeBrands.length !== query.brands.length ||
+    activeCollection !== query.collection
+      ? toUrl(pathname, { ...query, collection: activeCollection, provinces: activeProvinces, brands: activeBrands })
       : null;
   useEffect(() => {
     if (cleanUrl) replaceUrl(cleanUrl);
@@ -114,21 +133,26 @@ export default function ProductListing() {
 
   // Đổi một phần trạng thái: ghi lên địa chỉ (không thêm mục lịch sử, không cuộn lên đầu)
   function update(patch: Partial<ListingQuery>) {
-    replaceUrl(toUrl(pathname, { ...query, collection: activeCollection, provinces: activeProvinces, ...patch }));
+    replaceUrl(toUrl(pathname, { ...query, collection: activeCollection, provinces: activeProvinces, brands: activeBrands, ...patch }));
   }
 
-  // Đổi các miền đang tích: tỉnh đang tích mà không còn ô trong danh sách mới thì bỏ tích luôn (cả trên địa chỉ và chip)
+  // Đổi các miền đang tích: tỉnh / thương hiệu đang tích mà không còn ô trong danh sách mới thì bỏ tích luôn (cả trên địa chỉ và chip)
   function setRegions(nextRegions: Region[]) {
-    update({ regions: nextRegions, provinces: keepShown(activeProvinces, provinceOptionsFor(products, nextRegions)) });
+    update({
+      regions: nextRegions,
+      provinces: keepShown(activeProvinces, provinceOptionsFor(products, nextRegions)),
+      brands: keepShown(activeBrands, brandOptionsFor(products, nextRegions)),
+    });
   }
 
-  // 1. Lọc. Danh sách vùng/tỉnh rỗng nghĩa là "không lọc".
+  // 1. Lọc. Danh sách vùng/tỉnh/thương hiệu rỗng nghĩa là "không lọc". Trong một nhóm là HOẶC, giữa các nhóm là VÀ.
   const filtered = products.filter(
     (product) =>
       matchesSearch(product, search) &&
       matchesCollection(product, activeCollection, collectionContext) &&
       (regions.length === 0 || regions.includes(product.region)) &&
       (activeProvinces.length === 0 || activeProvinces.includes(productProvince(product))) &&
+      matchesBrands(product, activeBrands) &&
       matchesPriceRange(product.price, priceRange)
   );
 
@@ -154,24 +178,29 @@ export default function ProductListing() {
       label: province,
       onRemove: () => update({ provinces: activeProvinces.filter((item) => item !== province) }),
     })),
+    ...activeBrands.map((brand) => ({
+      key: `brand-${brand}`,
+      label: brand,
+      onRemove: () => update({ brands: activeBrands.filter((item) => item !== brand) }),
+    })),
     ...(price !== "all"
       ? [{ key: "price", label: priceLabel(price), onRemove: () => update({ price: "all" }) }]
       : []),
   ];
-  const hasFilters = regions.length > 0 || activeProvinces.length > 0 || price !== "all";
+  const hasFilters = regions.length > 0 || activeProvinces.length > 0 || activeBrands.length > 0 || price !== "all";
 
   // "Xóa bộ lọc" của bộ lọc bên trái: không đụng tới gợi ý nhanh và từ khóa
   function resetFilters() {
-    update({ regions: [], provinces: [], price: "all" });
+    update({ regions: [], provinces: [], brands: [], price: "all" });
   }
 
-  // "Xóa tất cả" trên thanh điều kiện và "Xóa bộ lọc" khi không có kết quả: bỏ cả từ khóa, gợi ý nhanh, miền, tỉnh và giá
+  // "Xóa tất cả" trên thanh điều kiện và "Xóa bộ lọc" khi không có kết quả: bỏ cả từ khóa, gợi ý nhanh, miền, tỉnh, thương hiệu và giá
   function clearAll() {
-    update({ q: "", collection: null, regions: [], provinces: [], price: "all" });
+    update({ q: "", collection: null, regions: [], provinces: [], brands: [], price: "all" });
   }
   const hasConditions = hasFilters || activeCollection !== null;
 
-  const activeFilterCount = regions.length + activeProvinces.length + (price !== "all" ? 1 : 0);
+  const activeFilterCount = regions.length + activeProvinces.length + activeBrands.length + (price !== "all" ? 1 : 0);
 
   const filters = (
     <ProductFilters
@@ -179,9 +208,12 @@ export default function ProductListing() {
       regionCounts={countByRegionField(products)}
       provinceOptions={provinceOptions}
       provinces={activeProvinces}
+      brandOptions={brandOptions}
+      brands={activeBrands}
       price={price}
       onToggleRegion={(region) => setRegions(toggle(regions, region))}
       onToggleProvince={(province) => update({ provinces: toggle(activeProvinces, province) })}
+      onToggleBrand={(brand) => update({ brands: toggle(activeBrands, brand) })}
       onPriceChange={(value) => update({ price: value })}
       onReset={resetFilters}
     />
