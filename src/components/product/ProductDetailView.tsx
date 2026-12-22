@@ -196,7 +196,7 @@ export default function ProductDetailView({ id }: { id: string }) {
 
             <div className="mt-6 flex flex-wrap items-baseline gap-3">
               <ProductPrice product={product} className="text-3xl" oldClassName="text-lg" plainColor="text-primary" />
-              {product.oldPrice && <span className="rounded-full bg-sale px-2.5 py-1 text-xs font-semibold text-white">-{discount}%</span>}
+              {discount > 0 && <span className="rounded-full bg-sale px-2.5 py-1 text-xs font-semibold text-white">-{discount}%</span>}
             </div>
 
             <p className="mt-6 max-w-[520px] text-lg text-ink-muted">{product.shortDescription}</p>

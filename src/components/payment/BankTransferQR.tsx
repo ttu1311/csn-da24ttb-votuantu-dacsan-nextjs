@@ -7,7 +7,7 @@ import { bankAccount } from "@/data/payment";
 import { usePaymentCheck } from "@/hooks/usePaymentCheck";
 import { formatVND } from "@/lib/format";
 import { paymentStatusOf } from "@/lib/orders";
-import { paymentSummary } from "@/lib/payments";
+import { moneyReceived, paymentSummary } from "@/lib/payments";
 import { vietQrPayload } from "@/lib/vietqr";
 import type { Order } from "@/types";
 
@@ -28,12 +28,12 @@ export default function BankTransferQR({ orderCode, embedded = false }: { orderC
 }
 
 function PaidCard({ order, frame }: { order: Order; frame: string }) {
-  const { received, excess } = paymentSummary(order);
+  const { excess } = paymentSummary(order);
   return (
     <section role="status" aria-label={`Thanh toán đơn ${order.code}`} className={`rounded-xl border border-che bg-che-soft p-5 text-left text-che ${frame}`}>
       <h3 className="font-display text-xl font-semibold">Thanh toán thành công</h3>
       <p className="mt-1">
-        Đơn {order.code} đã thanh toán{received > 0 && `, cửa hàng nhận được ${formatVND(received)}`}.
+        Đơn {order.code} đã thanh toán, cửa hàng nhận được {formatVND(moneyReceived(order))}.
       </p>
       {excess > 0 && <p className="mt-1">Bạn chuyển dư {formatVND(excess)}, cửa hàng sẽ hoàn lại.</p>}
     </section>

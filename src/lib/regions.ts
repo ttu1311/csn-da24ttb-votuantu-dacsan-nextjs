@@ -12,5 +12,5 @@ export const regions: Record<Region, { label: string; textClass: string }> = {
 export const regionKeys = Object.keys(regions) as Region[];
 
 export function isRegion(value: string): value is Region {
-  return value in regions;
+  return Object.hasOwn(regions, value); // không dùng "in": "toString", "constructor"… cũng sẽ được coi là vùng miền
 }

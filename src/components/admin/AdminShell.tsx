@@ -34,9 +34,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     };
   }, [refreshAdminSession, pathname, router]);
 
-  function logout() {
+  async function logout() {
     setLoggingOut(true);
-    void adminLogout();
+    if (!(await adminLogout())) setLoggingOut(false); // chưa đăng xuất được (đã báo ở góc màn hình): mở lại nút
   }
 
   if (!isReady || !sessionOk) {

@@ -53,7 +53,7 @@ export function usePaymentCheck(refs: string[], { poll = false }: { poll?: boole
             if (cancelled) return;
             if (transfers.length > 0) record.current(ref, transfers);
           } catch (error) {
-            // Mã sai dạng: thôi hỏi mã này. Server chưa cấu hình: thôi hỏi hẳn (các mã khác cũng vậy).
+            // Mã sai dạng (400): hỏi nốt các mã còn lại ở lượt này rồi thôi hỏi hẳn. Server chưa cấu hình (503): thôi ngay, các mã khác cũng vậy.
             // Mất mạng, quá tần suất (429), lỗi tạm: lần sau hỏi lại.
             if (error instanceof PaymentStatusError && GIVE_UP_STATUSES.includes(error.status)) {
               giveUp = true;

@@ -77,7 +77,8 @@ type StoreValue = {
   isAdmin: boolean;
   refreshAdminSession: () => Promise<boolean>; // hỏi lại server; trả về true nếu phiên quản trị còn hợp lệ
   // Đăng xuất QUẢN TRỊ: server xóa cookie phiên, rồi tải lại trang đăng nhập quản trị. Không đụng tới tài khoản khách (logout).
-  adminLogout: () => Promise<void>;
+  // false = server chưa xóa được phiên (mất mạng, lỗi): vẫn đang đăng nhập, đã báo ở góc màn hình.
+  adminLogout: () => Promise<boolean>;
 
   // Thêm / bỏ một sản phẩm khỏi danh sách yêu thích. Cần đăng nhập: chưa đăng nhập thì trả về lỗi với field "login".
   toggleWishlist: (productId: string) => ActionResult;
@@ -183,13 +184,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const adminLogout = useCallback(async () => {
+    let done = false;
     try {
-      await fetch("/api/admin/logout", { method: "POST" });
-    } finally {
-      setIsAdmin(false);
-      // Tải lại hẳn: cookie đã bị xóa nên proxy không cho vào /admin nữa
-      window.location.assign(ADMIN_LOGIN_PATH);
+      done = (await fetch("/api/admin/logout", { method: "POST" })).ok;
+    } catch {
+      // mất mạng: cookie phiên vẫn còn, coi như chưa đăng xuất
     }
+    if (!done) {
+      setToast({ id: Date.now(), message: "Chưa đăng xuất được, vui lòng thử lại.", error: true });
+      return false;
+    }
+    setIsAdmin(false);
+    // Tải lại hẳn: cookie đã bị xóa nên proxy không cho vào /admin nữa
+    window.location.assign(ADMIN_LOGIN_PATH);
+    return true;
   }, []);
 
   // Chạy một lần, chỉ ở trình duyệt (server không có localStorage)
@@ -252,11 +260,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const saveCoupons = (next: Coupon[]) => persist(STORAGE_KEYS.coupons, next, setCoupons);
 
   // Mọi thao tác đơn hàng có đổi kho đi qua đây: lưu kho, rồi lưu đơn, rồi các bước thêm (nếu có).
-  // Bước nào thất bại thì các bước trước được đặt lại như cũ.
+  // Bước nào thất bại thì các bước trước được đặt lại như cũ: đúng dữ liệu trong storage ngay trước khi ghi, không phải state
+  // (state có thể đã cũ khi thao tác chạy sau lúc chờ server, xem cancelOrderByCustomer).
   function saveStockAndOrders(nextProducts: Product[], nextOrders: Order[], ...more: SaveStep[]) {
+    const oldProducts = readJSON<Product[]>(STORAGE_KEYS.products) ?? products;
+    const oldOrders = readJSON<Order[]>(STORAGE_KEYS.orders) ?? orders;
     return saveAll([
-      [() => saveProducts(nextProducts), () => saveProducts(products)],
-      [() => saveOrders(nextOrders), () => saveOrders(orders)],
+      [() => saveProducts(nextProducts), () => saveProducts(oldProducts)],
+      [() => saveOrders(nextOrders), () => saveOrders(oldOrders)],
       ...more,
     ]);
   }
@@ -411,8 +422,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Tạo tài khoản khách hàng và đăng nhập luôn. Mọi tài khoản trong localStorage đều là khách hàng (không có vai trò quản trị).
   function register(values: RegisterValues): ActionResult {
+    // Đọc bản mới nhất trong storage: hàm này được gọi sau khi chờ xác minh CAPTCHA, state lúc gọi có thể đã cũ
+    const current = readJSON<User[]>(STORAGE_KEYS.users) ?? users;
     const email = normalizeEmail(values.email);
-    const taken = users.find((user) => user.email === email);
+    const taken = current.find((user) => user.email === email);
     if (taken) return fail(taken.password ? "Email này đã được đăng ký" : "Email này đã đăng ký bằng Google. Hãy đăng nhập bằng Google ở trang Đăng nhập.", "email");
 
     const user: User = {
@@ -425,7 +438,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
     // Không lưu được đăng nhập thì bỏ luôn tài khoản vừa tạo, để khách đăng ký lại được bằng email đó
     const saved = saveAll([
-      [() => saveUsers([...users, user]), () => saveUsers(users)],
+      [() => saveUsers([...current, user]), () => saveUsers(current)],
       [() => saveCurrentUserId(user.id, false), () => {}],
     ]);
     if (!saved) return fail(SAVE_ERROR);
@@ -445,15 +458,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Tìm theo mã định danh Google trước, rồi theo email. Tài khoản mới không có mật khẩu.
   function loginWithGoogle(profile: GoogleProfile, remember: boolean): ActionResult {
+    // Đọc bản mới nhất trong storage: hàm này được gọi sau khi chờ server kiểm tra Google, state lúc gọi có thể đã cũ
+    const current = readJSON<User[]>(STORAGE_KEYS.users) ?? users;
     const email = normalizeEmail(profile.email);
-    const existing = users.find((u) => u.googleSub === profile.sub) ?? users.find((u) => u.email === email);
+    const existing = current.find((u) => u.googleSub === profile.sub) ?? current.find((u) => u.email === email);
     const google = { googleSub: profile.sub, picture: profile.picture };
     const user: User = existing
       ? { ...existing, ...google }
       : { id: createId("u"), name: profile.name, email, phone: "", createdAt: new Date().toISOString(), ...google };
-    const nextUsers = existing ? users.map((u) => (u.id === user.id ? user : u)) : [...users, user];
+    const nextUsers = existing ? current.map((u) => (u.id === user.id ? user : u)) : [...current, user];
     const saved = saveAll([
-      [() => saveUsers(nextUsers), () => saveUsers(users)],
+      [() => saveUsers(nextUsers), () => saveUsers(current)],
       [() => saveCurrentUserId(user.id, remember), () => {}],
     ]);
     if (!saved) return fail(SAVE_ERROR);
@@ -597,7 +612,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }
 
   function cancelOrderByCustomer(code: string, phone?: string): ActionResult {
-    const order = orders.find((item) => item.code === code);
+    // Đọc bản mới nhất trong storage (như recordTransfers): đơn chuyển khoản hủy sau khi chờ server, state lúc gọi có thể đã cũ
+    const currentOrders = readJSON<Order[]>(STORAGE_KEYS.orders) ?? orders;
+    const currentProducts = readJSON<Product[]>(STORAGE_KEYS.products) ?? products;
+    const order = currentOrders.find((item) => item.code === code);
     if (!order) return fail("Đơn hàng này không còn tồn tại.");
     const isOwner = (currentUser !== null && order.userId === currentUser.id) || (phone !== undefined && samePhone(order.phone, phone));
     if (!isOwner) return fail(NO_PERMISSION);
@@ -608,8 +626,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (!customerCanCancel(order)) {
       return fail("Cửa hàng đã xác nhận đơn này nên không thể hủy nữa. Cần thay đổi, vui lòng liên hệ cửa hàng.");
     }
-    const next = orders.map((item) => (item.code === code ? { ...item, status: "CANCELLED" as const, cancelledByCustomer: true as const } : item));
-    return saveStockAndOrders(changeStock(products, order.items, +1), next) ? OK : fail(SAVE_ERROR);
+    const next = currentOrders.map((item) => (item.code === code ? { ...item, status: "CANCELLED" as const, cancelledByCustomer: true as const } : item));
+    return saveStockAndOrders(changeStock(currentProducts, order.items, +1), next) ? OK : fail(SAVE_ERROR);
   }
 
   function recordTransfers(ref: string, transfers: PaymentTransfer[]): ActionResult {

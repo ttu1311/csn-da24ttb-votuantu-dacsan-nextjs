@@ -11,7 +11,7 @@ import { tierStyles } from "@/components/ui/tierStyles";
 import { formatVND } from "@/lib/format";
 import type { loyaltyStatus } from "@/lib/loyalty";
 
-// Mỗi dòng cao tối thiểu 44px. Dòng của trang đang mở nổi lên giống mục đang chọn ở menu bên phải trang tài khoản.
+// Mỗi dòng cao tối thiểu 44px. Dòng của trang đang mở có nền màu và chữ đậm.
 const itemBase = "flex min-h-11 w-full items-center rounded-lg px-3 text-left transition-colors duration-200";
 const itemIdle = "font-medium text-ink hover:bg-surface";
 const itemActive = "bg-primary-soft font-semibold text-primary";

@@ -33,6 +33,13 @@ export function paymentSummary(order: Pick<Order, "total" | "amountPaid">) {
   return { received, remaining: Math.max(0, order.total - received), excess: Math.max(0, received - order.total) };
 }
 
+// Số tiền cửa hàng đã nhận của đơn, để HIỂN THỊ. Đơn "Đã thanh toán" mà số tự động ghi nhận chưa đủ (Admin xác nhận tay phần còn lại,
+// hoặc cả đơn) thì là tổng đơn; chuyển dư thì là số thực nhận. Không đổi amountPaid đã lưu.
+export function moneyReceived(order: Pick<Order, "total" | "amountPaid" | "paymentStatus">) {
+  const { received } = paymentSummary(order);
+  return order.paymentStatus === "PAID" ? Math.max(received, order.total) : received;
+}
+
 // Đã có tiền của khách ở đơn này chưa (khách không tự hủy được; hủy thì cửa hàng phải hoàn tiền).
 // Đơn 0₫ ghi "Đã thanh toán" nhưng không có đồng nào.
 export function hasReceivedMoney(order: Pick<Order, "total" | "amountPaid" | "paymentStatus">) {
@@ -44,7 +51,7 @@ export function adminPaymentNote(order: Order): string | null {
   if (order.paymentMethod !== "BANK_TRANSFER") return null;
   const { received, remaining, excess } = paymentSummary(order);
   if (order.status === "CANCELLED") {
-    return hasReceivedMoney(order) ? `Cần hoàn tiền: đã nhận ${formatVND(received || order.total)}` : null;
+    return hasReceivedMoney(order) ? `Cần hoàn tiền: đã nhận ${formatVND(moneyReceived(order))}` : null;
   }
   if (excess > 0) return `Chuyển dư ${formatVND(excess)}, cần hoàn lại`;
   if (order.paymentStatus === "PARTIAL") return `Đã nhận ${formatVND(received)}, còn thiếu ${formatVND(remaining)}`;

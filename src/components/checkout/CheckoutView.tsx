@@ -511,7 +511,7 @@ function CheckoutForm({ lines, leftInCart, user, onPlaced }: CheckoutFormProps) 
               {payment === "BANK_TRANSFER" && (
                 <p className="pl-8 text-sm text-ink-muted">
                   {total > 0
-                    ? "Đặt hàng xong, bạn sẽ thấy mã QR có sẵn số tiền và nội dung chuyển khoản (mã đơn)."
+                    ? "Đặt hàng xong, bạn sẽ thấy mã QR có sẵn số tiền và nội dung chuyển khoản (mã thanh toán riêng của đơn)."
                     : "Tổng cộng 0₫ nên đơn này không cần chuyển khoản."}
                 </p>
               )}

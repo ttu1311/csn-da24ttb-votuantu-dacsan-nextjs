@@ -37,7 +37,12 @@ export default function ScrollToHash() {
 
   useEffect(() => {
     if (!isReady) return;
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    let id = "";
+    try {
+      id = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      // "#" sai mã hóa (ví dụ "/#%"): không có phần nào để cuộn tới
+    }
     const key = `${pathname}#${id}`;
     if (!id || handled.current === key) return;
     handled.current = key;

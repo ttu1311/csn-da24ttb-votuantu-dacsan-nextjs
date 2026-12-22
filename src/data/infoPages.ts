@@ -40,7 +40,7 @@ export const infoPages: InfoPage[] = [
       {
         heading: "Đặt hàng trong 5 bước",
         steps: [
-          "Tìm đặc sản: gõ tên món vào ô tìm kiếm, hoặc chọn một miền ở khối “Hành trình ba miền” trên trang chủ. Ở trang Sản phẩm bạn có thể lọc theo vùng miền, tỉnh thành và khoảng giá, hoặc chọn một ô ở hàng “Gợi ý nhanh”.",
+          "Tìm đặc sản: gõ tên món vào ô tìm kiếm, hoặc chọn một miền ở khối “Hành trình ba miền” trên trang chủ. Ở trang Sản phẩm bạn có thể lọc theo vùng miền, tỉnh thành, thương hiệu và khoảng giá, hoặc chọn một ô ở hàng “Gợi ý nhanh”.",
           "Bấm “Thêm vào giỏ” ở sản phẩm bạn muốn mua. Số trên biểu tượng giỏ hàng cho biết giỏ đang có bao nhiêu món.",
           "Mở giỏ hàng để kiểm tra số lượng, xóa món không cần, và xem còn bao nhiêu nữa thì được miễn phí vận chuyển.",
           "Bấm “Mua hàng”. Bạn cần đăng nhập (hoặc đăng ký tài khoản) để đặt hàng; giỏ hàng vẫn được giữ nguyên. Sau đó điền họ tên, số điện thoại và địa chỉ giao hàng (hoặc dùng địa chỉ mặc định trong tài khoản), rồi chọn phương thức thanh toán.",

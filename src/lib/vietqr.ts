@@ -23,7 +23,7 @@ type VietQrInput = {
   bin: string; // mã BIN ngân hàng, ví dụ "970436"
   accountNo: string;
   amount: number; // VND, số nguyên dương (đơn 0₫ không cần chuyển khoản nên không có mã QR)
-  message: string; // nội dung chuyển khoản (chữ không dấu, tối đa 25 ký tự), ở đây là mã đơn
+  message: string; // nội dung chuyển khoản (chữ không dấu, tối đa 25 ký tự), ở đây là paymentRef của đơn (đơn cũ không có thì là mã đơn)
 };
 
 export function vietQrPayload({ bin, accountNo, amount, message }: VietQrInput) {
