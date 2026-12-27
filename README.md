@@ -1,5 +1,11 @@
 # Đặc sản 3 Miền — Front-end
 
+## Tài liệu đồ án
+
+- [Báo cáo](BAO_CAO_CSN_207.pdf)
+- [Slide thuyết trình](SLIDE_CSN_207.pptx)
+- [Poster](POSTER_CSN_207.pdf)
+
 University project: **"Thiết kế Front-end cho Website cửa hàng bán đặc sản"**.
 An online store for Vietnamese specialties from the three regions — **Miền Bắc, Miền Trung, Miền Nam**.
 
